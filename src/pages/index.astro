@@ -177,6 +177,16 @@ const jsonLd = {
              something meaningful with JS off and to a crawler. The animated
              span is hidden from assistive tech — a node whose text mutates
              every 85ms is unusable — and .vh carries the meaning. -->
+        <!-- Social proof, the first thing read (2026-11-25). The circles are
+             coloured initials, not real students' photos. -->
+        <p class="trust">
+          <span class="trust-faces" aria-hidden="true"
+            ><i style="background:#ffb648">A</i><i style="background:#ff6b8b">S</i><i
+              style="background:#8b5cf6">M</i><i style="background:#0bb5d8">J</i><i
+              style="background:#10b981">R</i></span
+          >
+          <span>Trusted by <b>300+</b> medical students</span>
+        </p>
         <h1>
           I want to study<br />
           <span class="typed">
@@ -725,6 +735,50 @@ const jsonLd = {
     clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
+  }
+
+  .trust {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+    font-size: 15px;
+    color: var(--on-blue-soft);
+  }
+  .trust b {
+    color: #fff;
+    font-weight: 600;
+  }
+  .trust-faces {
+    display: inline-flex;
+  }
+  .trust-faces i {
+    width: 30px;
+    height: 30px;
+    margin-left: -9px;
+    border: 2px solid var(--blue);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-style: normal;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .trust-faces i:first-child {
+    margin-left: 0;
+  }
+  @media (max-width: 640px) {
+    .trust {
+      gap: 10px;
+      font-size: 13.5px;
+      white-space: nowrap;
+    }
+    .trust-faces i {
+      width: 26px;
+      height: 26px;
+      font-size: 11px;
+    }
   }
 
   .sub {

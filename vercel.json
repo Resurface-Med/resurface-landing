@@ -2,7 +2,34 @@
   "trailingSlash": false,
   "headers": [
     {
-      "source": "/(og.jpg|icon-512.png|icon-192.png|favicon.ico|favicon-32.png|favicon-16.png|apple-touch-icon.png|logo-lockup.png|logo-lockup.webp|logo-lockup-white.png|books.webp|hero-stethoscope.webp)",
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+      ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/((?!_astro/|fonts/|.*\\..*).*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/_astro/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/(og.jpg|icon-512.png|icon-192.png|favicon.ico|favicon-32.png|favicon-16.png|apple-touch-icon.png|logo-lockup.webp|logo-lockup-white.png|hero-stethoscope.webp)",
       "headers": [
         {
           "key": "Cache-Control",

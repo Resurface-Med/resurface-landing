@@ -439,6 +439,10 @@ const jsonLd = {
     </div>
   </section>
 
+  <Wave from="var(--blue)" to="var(--panel)" />
+  <div class="band-gap" aria-hidden="true"></div>
+  <Wave from="var(--panel)" to="var(--blue)" flip />
+
   <!-- ------------------------------------------------------------ CLOSER -->
   <section class="closer">
     <div class="wrap closer-inner" data-reveal>
@@ -1820,6 +1824,13 @@ const jsonLd = {
   }
 
   /* --------------------------------------------------------------- CLOSER */
+  /* A strip of the light panel between two blue sections that would
+     otherwise run together. */
+  .band-gap {
+    background: var(--panel);
+    height: clamp(24px, 5vh, 56px);
+  }
+
   .closer {
     background: var(--blue);
     color: #fff;

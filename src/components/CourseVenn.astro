@@ -1,52 +1,53 @@
 ---
 /**
- * Two overlapping circles: what the big banks cover, and what your course
- * teaches. The part of your course they miss is the one that fills blue.
- *
- * It plays once, when an ancestor gains `.is-vis` (the page's scroll reveal),
- * then stays still.
+ * Puzzle metaphor: generic banks leave a missing piece from your course spec,
+ * while Resurface includes it. A short animation plays once on reveal.
  */
 ---
 
-<figure class="venn" aria-label="Big question banks and your course overlap, but the part of your course they miss is only covered by Resurface.">
-  <svg viewBox="55 30 430 300" role="img" aria-hidden="true">
-    <defs>
-      <mask id="venn-miss">
-        <rect width="540" height="360" fill="#000"></rect>
-        <circle cx="335" cy="180" r="140" fill="#fff"></circle>
-        <circle cx="205" cy="180" r="140" fill="#000"></circle>
-      </mask>
-    </defs>
+<figure class="puzzle" aria-label="A puzzle shows big question banks missing one course-specific piece, while Resurface includes the full picture.">
+  <svg viewBox="0 0 560 360" role="img" aria-hidden="true">
+    <text class="p-label p-label--left" x="130" y="42">Big question banks</text>
+    <text class="p-label p-label--right" x="430" y="42">Resurface</text>
 
-    <circle class="venn-bank" cx="205" cy="180" r="140"></circle>
-    <circle class="venn-course" cx="335" cy="180" r="140"></circle>
-    <rect class="venn-miss" width="540" height="360" mask="url(#venn-miss)"></rect>
-    <circle class="venn-ring" cx="335" cy="180" r="140"></circle>
+    <g class="p-grid p-grid--left">
+      <rect class="p-piece p-piece--grey" x="40" y="70" width="90" height="72" rx="12"></rect>
+      <rect class="p-piece p-piece--grey" x="140" y="70" width="90" height="72" rx="12"></rect>
+      <rect class="p-piece p-piece--grey" x="40" y="152" width="90" height="72" rx="12"></rect>
+      <rect class="p-hole" x="140" y="152" width="90" height="72" rx="12"></rect>
+      <rect class="p-piece p-piece--grey" x="40" y="234" width="90" height="72" rx="12"></rect>
+      <rect class="p-piece p-piece--grey" x="140" y="234" width="90" height="72" rx="12"></rect>
+    </g>
 
-    <text class="venn-t venn-t--bank" x="130" y="172">
-      <tspan x="130">Big question</tspan>
-      <tspan x="130" dy="23">banks</tspan>
-    </text>
-    <text class="venn-t venn-t--both" x="270" y="186">Both</text>
-    <text class="venn-t venn-t--miss" x="408" y="174">
-      <tspan x="408">What they</tspan>
-      <tspan x="408" dy="25">miss</tspan>
-    </text>
+    <g class="p-grid p-grid--right">
+      <rect class="p-piece p-piece--blue" x="330" y="70" width="90" height="72" rx="12"></rect>
+      <rect class="p-piece p-piece--blue" x="430" y="70" width="90" height="72" rx="12"></rect>
+      <rect class="p-piece p-piece--blue" x="330" y="152" width="90" height="72" rx="12"></rect>
+      <rect class="p-piece p-piece--blue p-fit" x="430" y="152" width="90" height="72" rx="12"></rect>
+      <rect class="p-piece p-piece--blue" x="330" y="234" width="90" height="72" rx="12"></rect>
+      <rect class="p-piece p-piece--blue" x="430" y="234" width="90" height="72" rx="12"></rect>
+    </g>
+
+    <g class="p-missing">
+      <rect class="p-piece p-piece--accent" x="250" y="162" width="90" height="72" rx="12"></rect>
+    </g>
   </svg>
 
-  <figcaption class="venn-key">
-    <span class="venn-key__dot" aria-hidden="true"></span>
-    Resurface covers the whole of your course
+  <figcaption class="p-key">
+    <span class="p-key__line">Big banks leave gaps. Resurface covers the full course.</span>
+    <span class="p-key__line p-key__line--detail">
+      <i aria-hidden="true"></i> Course-specific detail
+    </span>
   </figcaption>
 </figure>
 
 <style>
-  .venn {
+  .puzzle {
     margin: 0;
     width: 100%;
     max-width: 520px;
     margin-inline: auto;
-    padding: clamp(18px, 2.4vw, 30px);
+    padding: clamp(16px, 2.2vw, 26px);
     border: 1px solid var(--line);
     border-radius: 22px;
     background: var(--white);
@@ -54,135 +55,140 @@
       0 4px 14px rgba(20, 44, 130, 0.04),
       0 22px 48px rgba(20, 44, 130, 0.1);
   }
-  .venn svg {
+  .puzzle svg {
     display: block;
     width: 100%;
     height: auto;
-    overflow: visible;
   }
 
-  .venn-bank {
-    fill: var(--wash);
-    stroke: #c9d3ee;
+  .p-label {
+    text-anchor: middle;
+    font-family: "Poppins", sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+  .p-label--left { fill: var(--ink-soft); }
+  .p-label--right { fill: var(--blue); }
+
+  .p-piece {
+    stroke-width: 2;
+  }
+  .p-piece--grey {
+    fill: #f2f5ff;
+    stroke: #cdd8f2;
+  }
+  .p-piece--blue {
+    fill: rgba(53, 98, 245, 0.14);
+    stroke: rgba(53, 98, 245, 0.5);
+  }
+  .p-piece--accent {
+    fill: var(--blue);
+    stroke: var(--blue-deep);
+  }
+  .p-hole {
+    fill: none;
+    stroke: #c7d3f1;
     stroke-width: 2;
     stroke-dasharray: 7 7;
   }
-  .venn-course {
-    fill: rgba(53, 98, 245, 0.1);
-  }
-  .venn-miss {
-    fill: var(--blue);
-  }
-  .venn-ring {
-    fill: none;
-    stroke: var(--blue);
-    stroke-width: 2.5;
-  }
 
-  .venn-t {
-    font-family: "Poppins", sans-serif;
-    text-anchor: middle;
+  .p-key {
+    margin: 12px 0 0;
+    display: grid;
+    justify-items: center;
+    gap: 5px;
+    text-align: center;
+    color: var(--ink);
   }
-  .venn-t--bank {
-    font-size: 18px;
-    font-weight: 600;
-    letter-spacing: -0.3px;
-    fill: var(--ink-soft);
-  }
-  .venn-t--both {
-    font-size: 14px;
-    font-weight: 600;
-    fill: var(--ink-faint);
-  }
-  .venn-t--miss {
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: -0.5px;
-    fill: #fff;
-  }
-
-  .venn-key {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
-    margin-top: clamp(10px, 1.6vw, 18px);
+  .p-key__line {
     font-size: 14px;
     font-weight: 600;
     letter-spacing: -0.2px;
-    color: var(--ink);
   }
-  .venn-key__dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
+  .p-key__line--detail {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+  .p-key__line--detail i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 5px;
+    border-radius: 3px;
     background: var(--blue);
-    box-shadow: 0 0 0 3px rgba(53, 98, 245, 0.18);
+    vertical-align: -1px;
   }
 
-  /* The play-once sequence: circles, then the gap fills, then the words. */
   @media (prefers-reduced-motion: no-preference) {
-    .venn-bank,
-    .venn-course,
-    .venn-ring {
-      transform-box: fill-box;
-      transform-origin: center;
+    .p-grid--left .p-piece,
+    .p-grid--right .p-piece {
       opacity: 0;
-      transform: scale(0.86);
+      transform: translateY(8px);
       transition:
-        opacity 0.6s ease,
-        transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        opacity 0.45s ease,
+        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .venn-bank { transform: translateX(-24px) scale(0.86); }
-    .venn-course,
-    .venn-ring { transform: translateX(24px) scale(0.86); }
-    .venn-miss {
+    .p-missing {
       opacity: 0;
-      transition: opacity 0.7s ease;
-    }
-    .venn-t,
-    .venn-key {
-      opacity: 0;
-      transition: opacity 0.5s ease;
+      transform: translateX(-18px);
+      transition:
+        opacity 0.55s ease,
+        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    :global(.is-vis) .venn-bank,
-    :global(.is-vis) .venn-course,
-    :global(.is-vis) .venn-ring {
+    :global(.is-vis) .p-grid--left .p-piece,
+    :global(.is-vis) .p-grid--right .p-piece {
       opacity: 1;
       transform: none;
-      transition-delay: 0.25s;
     }
-    :global(.is-vis) .venn-course,
-    :global(.is-vis) .venn-ring {
-      transition-delay: 0.4s;
-    }
-    :global(.is-vis) .venn-miss {
+    :global(.is-vis) .p-grid--left .p-piece:nth-child(1),
+    :global(.is-vis) .p-grid--right .p-piece:nth-child(1) { transition-delay: 0.1s; }
+    :global(.is-vis) .p-grid--left .p-piece:nth-child(2),
+    :global(.is-vis) .p-grid--right .p-piece:nth-child(2) { transition-delay: 0.18s; }
+    :global(.is-vis) .p-grid--left .p-piece:nth-child(3),
+    :global(.is-vis) .p-grid--right .p-piece:nth-child(3) { transition-delay: 0.26s; }
+    :global(.is-vis) .p-grid--left .p-piece:nth-child(4),
+    :global(.is-vis) .p-grid--right .p-piece:nth-child(4) { transition-delay: 0.34s; }
+    :global(.is-vis) .p-grid--left .p-piece:nth-child(5),
+    :global(.is-vis) .p-grid--right .p-piece:nth-child(5) { transition-delay: 0.42s; }
+    :global(.is-vis) .p-grid--left .p-piece:nth-child(6),
+    :global(.is-vis) .p-grid--right .p-piece:nth-child(6) { transition-delay: 0.5s; }
+
+    :global(.is-vis) .p-missing {
       opacity: 1;
-      transition-delay: 1.15s;
+      transform: none;
+      transition-delay: 0.85s;
     }
-    :global(.is-vis) .venn-t--bank,
-    :global(.is-vis) .venn-t--both {
-      opacity: 1;
-      transition-delay: 0.9s;
+
+    :global(.is-vis) .p-fit {
+      animation: piecePulse 0.7s ease 1.45s 1 both;
     }
-    :global(.is-vis) .venn-t--miss {
-      opacity: 1;
-      transition-delay: 1.5s;
-    }
-    :global(.is-vis) .venn-key {
-      opacity: 1;
-      transition-delay: 1.8s;
-    }
+  }
+
+  @keyframes piecePulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+    100% { transform: scale(1); }
   }
 
   @media (max-width: 560px) {
-    .venn {
+    .puzzle {
       padding: 14px;
       border-radius: 18px;
     }
-    .venn-key {
+    .p-label {
+      font-size: 13px;
+    }
+    .p-key {
       font-size: 12.5px;
+    }
+    .p-key__line {
+      font-size: 12.5px;
+    }
+    .p-key__line--detail {
+      font-size: 11px;
     }
   }
 </style>

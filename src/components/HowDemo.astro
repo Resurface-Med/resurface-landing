@@ -1,13 +1,14 @@
 ---
 /**
- * How it works, animated.
+ * How it works, animated: pick your year and module, the ready-made decks
+ * for it fill in, then the real practice session appears and one answer lands.
  *
  * The three steps can sit under the frame (`showSteps`) or live in the
  * section copy instead — same information, not said twice in one column.
  *
- * Everything is drawn in DOM and SVG rather than imported as artwork, because
- * the parts have to move independently: a bullet lights, a page tears into
- * cards, a bar fills. A flat image cannot do any of that.
+ * Everything is drawn in DOM rather than imported as artwork, because the
+ * parts have to move independently: a row is tapped, a list slides, a bar
+ * fills. A flat image cannot do any of that.
  *
  * `tone`: "field" (default) for the blue hero; "light" for the pale panel.
  */
@@ -19,41 +20,39 @@ interface Props {
 const { tone = "field", showSteps = true } = Astro.props;
 
 const STEPS = [
-  { n: "1", label: "Drop in your lecture" },
-  { n: "2", label: "AI writes questions from it" },
-  { n: "3", label: "Answer them, and they come back" },
+  { n: "1", label: "Pick your year and module" },
+  { n: "2", label: "Open the decks for it" },
+  { n: "3", label: "Answer questions built on your lectures" },
 ];
 
+const YEARS = ["Year 1", "Year 2", "Year 3"];
+const PICK_YEAR = 1;
+const MODULES = ["Cardiovascular", "Renal", "Respiratory", "Gastrointestinal"];
+const PICK_MODULE = 1;
+const DECKS = [
+  { name: "Acute kidney injury", n: 24 },
+  { name: "Glomerular disease", n: 18 },
+  { name: "Fluids & electrolytes", n: 21 },
+  { name: "Renal pharmacology", n: 15 },
+];
+const TOTAL = DECKS.reduce((a, d) => a + d.n, 0);
+
 const OPTS = [
-  "Gi — decreased cAMP",
-  "Gq — IP₃/DAG",
-  "Gs — increased cAMP",
-  "Nuclear receptor",
-  "Ion channel",
+  "Muddy brown granular casts",
+  "Red cell casts",
+  "Urine sodium < 20 mmol/L",
+  "Urine osmolality < 350 mOsm/kg",
+  "Bilateral hydronephrosis",
 ];
 const LETTERS = ["A", "B", "C", "D", "E"];
 const CORRECT = 2;
 ---
 
-<div class="hw" data-how-demo data-tone={tone}>
+<div class="hw" data-how-demo data-tone={tone} data-total={TOTAL}>
   <!-- A bounded space, so the animation has an area rather than floating in
        the column. Everything below aligns to this frame's edges. -->
   <div class="hw-frame">
     <div class="hw-stage">
-    <!-- ACT 1 — the lecture, arriving from outside the app -->
-    <div class="hw-doc" data-doc>
-      <span class="hw-doc__fold" aria-hidden="true"></span>
-      <p class="hw-doc__name">Lecture 12.pdf</p>
-      <p class="hw-doc__title">Adrenergic receptors</p>
-      <ul class="hw-doc__lines">
-        <li>α1 — vasoconstriction</li>
-        <li data-source>β1 — heart, ↑ cAMP</li>
-        <li>β2 — bronchodilation</li>
-      </ul>
-      <span class="hw-doc__scan" data-scan aria-hidden="true"></span>
-    </div>
-
-    <!-- The app it lands in -->
     <div class="hw-app" data-app>
       <div class="hw-app__bar" aria-hidden="true">
         <span></span><span></span><span></span>
@@ -61,37 +60,47 @@ const CORRECT = 2;
       </div>
 
       <div class="hw-app__body">
-        <!-- ACT 1 target -->
-        <div class="hw-screen" data-screen="drop">
-          <div class="hw-zone" data-zone>
-            <svg viewBox="0 0 40 40" aria-hidden="true">
-              <path
-                d="M20 27V9M13 15.5 20 8.5l7 7"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="3"
-                stroke-linecap="round"
-                stroke-linejoin="round"></path>
-              <path
-                d="M7 26v4a2 2 0 0 0 2 2h22a2 2 0 0 0 2-2v-4"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="3"
-                stroke-linecap="round"></path>
-            </svg>
-            <p>Drop a lecture here</p>
+        <!-- ACT 1 — choose the year, then the module -->
+        <div class="hw-screen" data-screen="pick">
+          <p class="hw-crumb" data-crumb>Your course</p>
+          <div class="hw-lists">
+            <ul class="hw-list" data-list="years">
+              {
+                YEARS.map((y, i) => (
+                  <li class="hw-row" data-row data-pick={i === PICK_YEAR ? "" : undefined}>
+                    <span class="hw-row__t">{y}</span>
+                    <span class="hw-row__chev" aria-hidden="true">›</span>
+                  </li>
+                ))
+              }
+            </ul>
+            <ul class="hw-list" data-list="modules">
+              {
+                MODULES.map((m, i) => (
+                  <li class="hw-row" data-row data-pick={i === PICK_MODULE ? "" : undefined}>
+                    <span class="hw-row__t">{m}</span>
+                    <span class="hw-row__chev" aria-hidden="true">›</span>
+                  </li>
+                ))
+              }
+            </ul>
           </div>
         </div>
 
-        <!-- ACT 2 — the page becomes questions -->
-        <div class="hw-screen" data-screen="make">
-          <div class="hw-cards">
-            <span data-made></span>
-            <span data-made></span>
-            <span data-made></span>
-            <span data-made></span>
-          </div>
-          <p class="hw-made"><b data-count>0</b> questions written</p>
+        <!-- ACT 2 — the ready-made decks for that module -->
+        <div class="hw-screen" data-screen="decks">
+          <p class="hw-crumb">Year 2 › Renal</p>
+          <ul class="hw-decks">
+            {
+              DECKS.map((d) => (
+                <li class="hw-deck" data-deck>
+                  <span class="hw-deck__t">{d.name}</span>
+                  <span class="hw-deck__n">{d.n}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="hw-made"><b data-count>0</b> questions ready</p>
         </div>
 
         <!-- ACT 3 — real practice session chrome: field + question card -->
@@ -99,14 +108,14 @@ const CORRECT = 2;
           <div class="hw-session">
             <div class="hw-rail">
               <span class="hw-exit">Exit</span>
-              <span class="hw-topic">Pharmacology</span>
+              <span class="hw-topic">Renal · Acute kidney injury</span>
               <span class="hw-pos">3 / 20</span>
             </div>
             <div class="hw-progress" aria-hidden="true">
               <i data-fill></i>
             </div>
             <div class="hw-qcard">
-              <p class="hw-stem">β1 receptors are coupled to:</p>
+              <p class="hw-stem">Which finding most supports a pre-renal cause of AKI?</p>
               <ul class="hw-opts">
                 {
                   OPTS.map((o, i) => (
@@ -128,7 +137,7 @@ const CORRECT = 2;
           </div>
         </div>
       </div>
-      </div>
+    </div>
     </div>
   </div>
 
@@ -171,78 +180,6 @@ const CORRECT = 2;
     width: 100%;
     /* Tall enough for the practice session (rail + five options). */
     aspect-ratio: 5 / 3.85;
-  }
-
-  /* ------------------------------------------------------------ THE DOC */
-  /* Overlaps the frame's top-left corner, so it reads as coming from outside
-     the app rather than appearing inside it. */
-  .hw-doc {
-    position: absolute;
-    z-index: 3;
-    top: -13%;
-    left: -9%;
-    width: 47%;
-    padding: 17px 18px 19px;
-    background: var(--white);
-    border: 1.5px solid var(--line);
-    border-radius: 12px;
-    box-shadow: 0 14px 30px rgba(20, 44, 130, 0.16);
-    opacity: 0;
-    overflow: hidden;
-  }
-  /* A turned corner, because a rectangle is not a document. */
-  .hw-doc__fold {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 16px;
-    height: 16px;
-    background: var(--wash);
-    clip-path: polygon(100% 0, 0 0, 100% 100%);
-  }
-  .hw-doc__name {
-    margin: 0 0 8px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-  }
-  .hw-doc__title {
-    margin: 0 0 11px;
-    font-size: 15.5px;
-    font-weight: 700;
-    letter-spacing: -0.3px;
-    color: var(--ink);
-  }
-  .hw-doc__lines {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-  .hw-doc__lines li {
-    padding: 3px 5px;
-    border-radius: 5px;
-    font-size: 12.5px;
-    line-height: 1.35;
-    color: var(--ink-soft);
-  }
-  .hw-doc__scan {
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 40%;
-    opacity: 0;
-    background: linear-gradient(
-      180deg,
-      rgba(53, 98, 245, 0) 0%,
-      rgba(53, 98, 245, 0.18) 70%,
-      rgba(53, 98, 245, 0.55) 97%,
-      rgba(53, 98, 245, 0) 100%
-    );
   }
 
   /* ------------------------------------------------------------ THE APP */
@@ -296,55 +233,118 @@ const CORRECT = 2;
   .hw-screen {
     position: absolute;
     inset: 0;
-    padding: 20px 24px;
+    padding: 18px 22px;
     opacity: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hw-crumb {
+    margin: 0 0 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    flex: none;
   }
 
   /* ACT 1 */
-  .hw-zone {
-    height: 100%;
+  .hw-lists {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+  }
+  .hw-list {
+    position: absolute;
+    inset: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0;
     display: flex;
     flex-direction: column;
+    gap: 8px;
+  }
+  .hw-row {
+    display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 10px;
-    border: 2px dashed var(--line);
-    border-radius: 12px;
-    color: var(--ink-faint);
+    padding: 10px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 11px;
+    background: var(--white);
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
   }
-  .hw-zone svg {
-    width: 38px;
-    height: 38px;
-  }
-  .hw-zone p {
-    margin: 0;
+  .hw-row__t {
+    flex: 1;
     font-size: 14px;
     font-weight: 600;
+    letter-spacing: -0.2px;
+    color: var(--ink);
+  }
+  .hw-row__chev {
+    font-size: 17px;
+    line-height: 1;
+    color: var(--ink-faint);
+  }
+  .hw-row.is-pending {
+    background: rgba(53, 98, 245, 0.1);
+    border-color: rgba(53, 98, 245, 0.4);
+  }
+  .hw-row.is-pending .hw-row__t,
+  .hw-row.is-pending .hw-row__chev {
+    color: var(--blue);
   }
 
   /* ACT 2 */
-  .hw-cards {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    margin-bottom: 18px;
+  .hw-decks {
+    list-style: none;
+    margin: 0 0 14px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
   }
-  .hw-cards span {
-    height: 52px;
+  .hw-deck {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
     border-radius: 11px;
     background: var(--panel);
     border: 1.5px solid var(--line);
-    opacity: 0;
+  }
+  .hw-deck__t {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hw-deck__n {
+    flex: none;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(53, 98, 245, 0.1);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--blue);
+    font-variant-numeric: tabular-nums;
   }
   .hw-made {
-    margin: 0;
+    margin: auto 0 0;
     text-align: center;
     font-size: 14px;
     font-weight: 600;
     color: var(--ink-soft);
   }
   .hw-made b {
-    font-size: 28px;
+    font-size: 26px;
     font-weight: 700;
     letter-spacing: -0.8px;
     color: var(--blue);
@@ -586,6 +586,12 @@ const CORRECT = 2;
     .hw {
       max-width: 420px;
     }
+    .hw-row {
+      padding: 8px 12px;
+    }
+    .hw-deck {
+      padding: 7px 11px;
+    }
   }
 
   @media (max-width: 560px) {
@@ -599,28 +605,6 @@ const CORRECT = 2;
     }
     .hw-stage {
       aspect-ratio: 5 / 3.85;
-    }
-    .hw-doc {
-      top: -10%;
-      left: -6%;
-      width: 52%;
-      padding: 12px 12px 14px;
-      border-radius: 10px;
-    }
-    .hw-doc__name {
-      font-size: 9.5px;
-      margin-bottom: 6px;
-    }
-    .hw-doc__title {
-      font-size: 12.5px;
-      margin-bottom: 8px;
-    }
-    .hw-doc__lines {
-      gap: 3px;
-    }
-    .hw-doc__lines li {
-      font-size: 10.5px;
-      padding: 2px 4px;
     }
     .hw-app {
       border-radius: 14px;
@@ -639,31 +623,48 @@ const CORRECT = 2;
       height: calc(100% - 32px);
     }
     .hw-screen {
-      padding: 12px 14px;
+      padding: 10px 12px;
+    }
+    .hw-crumb {
+      font-size: 9.5px;
+      margin-bottom: 7px;
+    }
+    .hw-list {
+      gap: 5px;
+    }
+    .hw-row {
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+    .hw-row__t {
+      font-size: 11.5px;
+    }
+    .hw-row__chev {
+      font-size: 14px;
+    }
+    .hw-decks {
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+    .hw-deck {
+      padding: 4px 9px;
+      border-radius: 8px;
+    }
+    .hw-deck__t {
+      font-size: 11px;
+    }
+    .hw-deck__n {
+      font-size: 10px;
+      padding: 1px 6px;
+    }
+    .hw-made {
+      font-size: 11.5px;
+    }
+    .hw-made b {
+      font-size: 19px;
     }
     .hw-screen[data-screen="answer"] {
       padding: 8px 9px 9px;
-    }
-    .hw-zone svg {
-      width: 28px;
-      height: 28px;
-    }
-    .hw-zone p {
-      font-size: 12px;
-    }
-    .hw-cards {
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .hw-cards span {
-      height: 40px;
-      border-radius: 9px;
-    }
-    .hw-made {
-      font-size: 12px;
-    }
-    .hw-made b {
-      font-size: 22px;
     }
     .hw-session {
       gap: 6px;

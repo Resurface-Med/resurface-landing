@@ -166,7 +166,7 @@ const jsonLd = {
 
       <div class="nav-links">
         <a href="#subjects">Try a question</a>
-        <a href="#ai">AI questions</a>
+        <a href="#ai">Your course</a>
         <a href="#why">Why it works</a>
       </div>
 
@@ -225,7 +225,7 @@ const jsonLd = {
 
         <div class="cta">
           <a class="btn-white" href={APP_URL}>Start studying <span>→</span></a>
-          <a class="btn-ghost" href="#ai">See how AI helps</a>
+          <a class="btn-ghost" href="#ai">See how it works</a>
         </div>
 
         <p class="note">
@@ -302,17 +302,18 @@ const jsonLd = {
       <div class="ai-layout">
         <div class="ai-intro" data-reveal>
           <h2 class="ai-heading section-h">
-            Generic question banks do not cover your lectures.
+            Big question banks miss what your course teaches.
           </h2>
           <p class="ai-solve">
-            Upload your slides or notes. Resurface writes questions from the
-            material you were actually taught.
+            Every medical school teaches the preclinical years its own way.
+            Resurface's ready-made questions follow your university's
+            lectures, so you revise the details your course covers, the ones
+            the big banks skip.
           </p>
-          <ol class="ai-steps">
-            <li>Drop in your lecture</li>
-            <li>AI writes questions from it</li>
-            <li>Answer them, and they come back</li>
-          </ol>
+          <p class="ai-extra">
+            Got extra slides? Upload them and Resurface writes questions from
+            those too.
+          </p>
         </div>
 
         <div class="ai-demo" data-reveal>
@@ -1763,33 +1764,13 @@ const jsonLd = {
     line-height: 1.4;
     color: var(--blue);
   }
-  .ai-steps {
-    list-style: none;
-    margin: 28px 0 0;
-    padding: 0;
-    display: grid;
-    gap: 10px;
+  .ai-extra {
+    margin: 24px 0 0;
     max-width: 26em;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ink-faint);
   }
-  .ai-steps li {
-    position: relative;
-    padding-left: 1.6em;
-    font-size: 15.5px;
-    font-weight: 500;
-    line-height: 1.4;
-    color: var(--ink-soft);
-    letter-spacing: -0.15px;
-  }
-  .ai-steps li::before {
-    position: absolute;
-    left: 0;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    color: var(--blue);
-  }
-  .ai-steps li:nth-child(1)::before { content: "1"; }
-  .ai-steps li:nth-child(2)::before { content: "2"; }
-  .ai-steps li:nth-child(3)::before { content: "3"; }
 
   .ai-demo {
     min-width: 0;

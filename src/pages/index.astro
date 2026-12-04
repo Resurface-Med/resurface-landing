@@ -427,29 +427,6 @@ const jsonLd = {
     </div>
   </section>
 
-  <Wave from="var(--blue)" to="var(--panel)" />
-
-  <!-- ------------------------------------------------------------- FAQ -->
-  <!-- Plain answers in plain text (2026-11-06). The rest of the page is
-       demos and animation, which leaves search engines little to read; this
-       is where "Resurface Med", "question bank" and "UK medical students" are
-       said outright. Mirrored in the FAQPage structured data above. -->
-  <section class="light faq-band" id="faq">
-    <div class="wrap">
-      <h2 class="section-h faq-h" data-reveal>Questions about Resurface Med</h2>
-      <dl class="faq" data-reveal>
-        {faqs.map((f) => (
-          <div class="faq-item">
-            <dt>{f.q}</dt>
-            <dd>{f.a}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  </section>
-
-  <Wave from="var(--panel)" to="var(--blue)" flip />
-
   <!-- ------------------------------------------------------------ CLOSER -->
   <section class="closer">
     <div class="wrap closer-inner" data-reveal>
@@ -474,6 +451,27 @@ const jsonLd = {
   </section>
 
   <Wave from="var(--blue)" to="var(--panel)" />
+
+  <!-- ------------------------------------------------------------- FAQ -->
+  <!-- Plain answers in plain text (2026-11-06). The rest of the page is
+       demos and animation, which leaves search engines little to read; this
+       is where "Resurface Med", "question bank" and "UK medical students" are
+       said outright. Mirrored in the FAQPage structured data above. Closed
+       by default below the closer (2026-12-04): the answers stay in the HTML,
+       so search engines still read them. -->
+  <section class="light faq-band" id="faq">
+    <div class="wrap">
+      <h2 class="section-h faq-h" data-reveal>Questions about Resurface Med</h2>
+      <div class="faq" data-reveal>
+        {faqs.map((f) => (
+          <details class="faq-item">
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
 
   <!-- ---------------------------------------------------------- COLOPHON -->
   <!-- The last thing on the site is the word it is named after, given a page
@@ -1675,31 +1673,53 @@ const jsonLd = {
   .faq-h {
     margin: 0 0 clamp(24px, 4vh, 40px);
   }
+  /* One column of rows that open in place, so the section is short until
+     someone wants an answer. */
   .faq {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(22px, 3.5vh, 34px) clamp(32px, 5vw, 72px);
+    max-width: 760px;
+    border-bottom: 1px solid var(--line);
   }
   .faq-item {
     border-top: 1px solid var(--line);
-    padding-top: 16px;
   }
-  .faq dt {
+  .faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 0;
     font-size: 18px;
     font-weight: 600;
     letter-spacing: -0.3px;
     color: var(--ink);
+    cursor: pointer;
+    list-style: none;
   }
-  .faq dd {
-    margin: 6px 0 0;
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq summary::after {
+    content: "+";
+    flex-shrink: 0;
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--ink-soft);
+    transition: transform 0.18s ease;
+  }
+  .faq-item[open] summary::after {
+    transform: rotate(45deg);
+  }
+  .faq summary:hover {
+    color: var(--blue);
+  }
+  .faq-item p {
+    margin: -4px 0 0;
+    padding-bottom: 18px;
+    max-width: 64ch;
     font-size: 15.5px;
     line-height: 1.6;
     color: var(--ink-soft);
-  }
-  @media (max-width: 760px) {
-    .faq {
-      grid-template-columns: 1fr;
-    }
   }
 
   .ai-band {

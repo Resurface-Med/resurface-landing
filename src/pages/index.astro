@@ -33,29 +33,6 @@ const subjects = [
 
 const marquee = "Made for your course, not every course. ";
 
-/* Twelve weeks of a made-up student for the activity map: patchy at first,
-   most days by the end. Seeded, so every build draws the same map. */
-const heat = (() => {
-  let seed = 48271903;
-  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  return Array.from({ length: 12 }, (_, w) =>
-    Array.from({ length: 7 }, () => {
-      if (rand() > 0.16 + (w / 11) * 0.82) return 0;
-      return Math.min(4, 1 + Math.floor(rand() * (1 + w / 2.4)));
-    }),
-  );
-})();
-const gaps = [
-  { label: "Wrong", ok: false, days: 1, when: "Tomorrow" },
-  { label: "Right", ok: true, days: 3, when: "3 days" },
-  { label: "Right twice", ok: true, days: 10, when: "10 days" },
-  { label: "Right three times", ok: true, days: 25, when: "25 days" },
-];
-
-const perLevel = [0, 3, 9, 21, 38];
-const heatTotal = heat.flat().reduce((sum, l) => sum + perLevel[l], 0);
-const heatDays = heat.flat().filter(Boolean).length;
-
 /* Shown on the page and given to search engines word for word. */
 const faqs = [
   {
@@ -162,10 +139,7 @@ const jsonLd = {
         transform: none !important;
         filter: none !important;
       }
-      .books-float { opacity: 1 !important; transform: none !important; }
-      .heat-cell::after { opacity: var(--o) !important; transform: none !important; }
-      .gap-bar, .gap-when, .gap-label { opacity: 1 !important; transform: none !important; }
-      .nav, .brand, .nav-links > *, .nav-cta {
+      .books-float { opacity: 1 !important; transform: none !important; }      .nav, .brand, .nav-links > *, .nav-cta {
         opacity: 1 !important;
         transform: none !important;
       }
@@ -431,82 +405,11 @@ const jsonLd = {
         <p class="why-kicker">How Resurface picks your questions</p>
         <h2 class="why-heading section-h">It keeps asking what you keep getting wrong.</h2>
         <p class="why-lead">
-          Every question you answer gets its own schedule. Miss one and it comes
-          back tomorrow, then more often from then on. Get one right and
-          Resurface waits longer each time. So your revision goes on your weak
-          spots, not on what you already know.
+          Miss a question and it's back tomorrow. Get it right and it waits
+          longer each time. Your revision goes on your weak spots, not what you
+          already know.
         </p>
-        <p class="why-note">Timed using over 12,000 real answers from students.</p>
       </div>
-    </div>
-
-    <div class="wrap why-grid">
-      <!-- The scheduler's real gaps (resurface-app src/lib/sm2.js: wrong 1
-           day, right 3, right again 10, then x2.5 ease), bars to scale. -->
-      <figure
-        class="why-proof"
-        data-reveal
-        aria-label="When a question comes back: wrong, tomorrow; right, in 3 days; right twice, in 10 days; right three times, in 25 days."
-      >
-        <div class="heat-head">
-          <div>
-            <p class="heat-title">When it comes back</p>
-            <p class="heat-meta">Days until you see the same question again</p>
-          </div>
-        </div>
-        <ol class="gaps" aria-hidden="true">
-          {
-            gaps.map(({ label, ok, days, when }, i) => (
-              <li class="gap" style={`--i: ${i}; --len: ${days / 25}`}>
-                <span class="gap-label">
-                  <span class:list={["gap-mark", { "is-wrong": !ok }]}>{ok ? "✓" : "✕"}</span>
-                  {label}
-                </span>
-                <span class="gap-when">{when}</span>
-                <span class="gap-track">
-                  <span class="gap-bar" />
-                </span>
-              </li>
-            ))
-          }
-        </ol>
-      </figure>
-
-      <!-- The dashboard's activity map, filling in a week at a time. -->
-      <figure
-        class="why-proof"
-        data-reveal
-        data-heat
-        aria-label={`Twelve weeks of revision: ${heatTotal} questions over ${heatDays} days.`}
-      >
-        <div class="heat-head" aria-hidden="true">
-          <div>
-            <p class="heat-title">Your activity</p>
-            <p class="heat-meta"><span data-count={heatTotal}>{heatTotal.toLocaleString("en-GB")}</span> questions over {heatDays} days</p>
-          </div>
-          <p class="heat-legend">
-            Less
-            {[0.08, 0.3, 0.5, 0.75, 1].map((o) => <i style={`--o: ${o}`} />)}
-            More
-          </p>
-        </div>
-        <div class="heat-grid" aria-hidden="true">
-          {
-            ["Mon", "", "Wed", "", "Fri", "", "Sun"].map((label, d) => (
-              <>
-                <span class="heat-day">{label}</span>
-                {heat.map((week, w) => (
-                  <span class={`heat-cell l${week[d]}`} style={`--w: ${w}; --d: ${d}`} />
-                ))}
-              </>
-            ))
-          }
-          <span class="heat-foot">
-            <span>12 weeks ago</span>
-            <span>Today</span>
-          </span>
-        </div>
-      </figure>
     </div>
   </section>
 
@@ -1297,220 +1200,9 @@ const jsonLd = {
     line-height: 1.45;
     color: #fff;
   }
-  .why-note {
-    margin: 14px 0 0;
-    font-size: 14px;
-    color: rgba(255, 255, 255, 0.65);
-  }
-
-  .why-grid {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(16px, 2vw, 24px);
-    max-width: 1000px;
-    margin-top: clamp(32px, 5vh, 48px);
-  }
-
-  .gaps {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 18px;
-  }
-  .gap {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 8px 12px;
-    align-items: center;
-  }
-  .gap-label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 15px;
-    font-weight: 500;
-  }
-  .gap-mark {
-    display: grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    font-size: 11px;
-    font-weight: 700;
-    background: rgba(255, 255, 255, 0.92);
-    color: var(--blue);
-  }
-  .gap-mark.is-wrong {
-    background: #ffb3a7;
-    color: #7a1f12;
-  }
-  .gap-when {
-    font-size: 15px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-  .gap-track {
-    grid-column: 1 / -1;
-    height: 10px;
-    border-radius: 99px;
-    background: rgba(255, 255, 255, 0.1);
-  }
-  /* Bars to scale, growing one after another as the panel arrives. The
-     shortest is a day in 25, so it gets a floor to stay visible. */
-  .gap-bar {
-    display: block;
-    height: 100%;
-    width: max(10px, calc(var(--len) * 100%));
-    border-radius: inherit;
-    background: #fff;
-    transform: scaleX(0);
-    transform-origin: 0 50%;
-    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-    transition-delay: calc(var(--i) * 220ms + 300ms);
-  }
-  .is-vis .gap-bar {
-    transform: none;
-  }
-  .gap-when,
-  .gap-label {
-    opacity: 0;
-    transition: opacity 0.5s ease calc(var(--i) * 220ms + 300ms);
-  }
-  .is-vis .gap-when,
-  .is-vis .gap-label {
-    opacity: 1;
-  }
-
-  .why-proof {
-    width: 100%;
-    margin: 0;
-    padding: clamp(22px, 2.6vw, 32px);
-    border-radius: 24px;
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.12),
-      0 24px 60px rgba(10, 25, 90, 0.18);
-  }
-
-  .heat-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 16px;
-    margin-bottom: 20px;
-  }
-  .heat-title {
-    margin: 0;
-    font-size: clamp(17px, 1.7vw, 20px);
-    font-weight: 600;
-    letter-spacing: -0.4px;
-  }
-  .heat-meta {
-    margin: 4px 0 0;
-    font-size: 14px;
-    color: rgba(255, 255, 255, 0.7);
-    font-variant-numeric: tabular-nums;
-  }
-  .heat-legend {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    margin: 4px 0 0;
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.6);
-  }
-  .heat-legend i {
-    width: 12px;
-    height: 12px;
-    border-radius: 3px;
-    background: rgba(255, 255, 255, var(--o, 0.08));
-  }
-
-  .heat-grid {
-    display: grid;
-    grid-template-columns: auto repeat(12, minmax(0, 1fr));
-    gap: clamp(4px, 0.55vw, 7px);
-  }
-  .heat-day {
-    padding-right: 6px;
-    font-size: 12px;
-    line-height: 1;
-    color: rgba(255, 255, 255, 0.6);
-    align-self: center;
-  }
-  .heat-cell {
-    aspect-ratio: 1;
-    border-radius: 22%;
-    background: rgba(255, 255, 255, 0.08);
-  }
-  /* Fills column by column, a week at a time, as the panel arrives. */
-  .heat-cell::after {
-    content: "";
-    display: block;
-    height: 100%;
-    border-radius: inherit;
-    background: #fff;
-    opacity: 0;
-    transform: scale(0.3);
-    transition:
-      opacity 0.3s ease,
-      transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-    transition-delay: calc(var(--w) * 75ms + var(--d) * 14ms + 250ms);
-  }
-  .is-vis .heat-cell::after {
-    opacity: var(--o);
-    transform: none;
-  }
-  .l0 { --o: 0; }
-  .l1 { --o: 0.3; }
-  .l2 { --o: 0.5; }
-  .l3 { --o: 0.75; }
-  .l4 { --o: 1; }
-
-  .heat-foot {
-    grid-column: 2 / -1;
-    display: flex;
-    justify-content: space-between;
-    margin-top: 4px;
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.6);
-  }
-
-  @media (max-width: 860px) {
-    .why-grid {
-      grid-template-columns: minmax(0, 1fr);
-      max-width: 520px;
-    }
-  }
-
   @media (max-width: 560px) {
     .why {
       padding: 36px 0;
-    }
-    .why-proof {
-      padding: 20px 18px;
-    }
-    .heat-legend {
-      display: none;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .heat-cell::after {
-      opacity: var(--o);
-      transform: none;
-      transition: none;
-    }
-    .gap-bar,
-    .gap-when,
-    .gap-label {
-      opacity: 1;
-      transform: none;
-      transition: none;
     }
   }
 
@@ -2359,32 +2051,6 @@ const jsonLd = {
     slide.setAttribute("to", String(-phrase));
     slide.setAttribute("dur", `${phrase / 31}s`);
   });
-
-  // The activity map's question count runs up while its cells fill, over the
-  // same stretch as the CSS stagger.
-  (() => {
-    const fig = document.querySelector<HTMLElement>("[data-heat]");
-    const out = fig?.querySelector<HTMLElement>("[data-count]");
-    if (!fig || !out || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const total = Number(out.dataset.count);
-    out.textContent = "0";
-    const run = () => {
-      const start = performance.now() + 250;
-      const tick = (now: number) => {
-        const t = Math.min(1, Math.max(0, (now - start) / 1150));
-        out.textContent = Math.round(total * (1 - (1 - t) ** 3)).toLocaleString("en-GB");
-        if (t < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    };
-    if (fig.classList.contains("is-vis")) return run();
-    const mo = new MutationObserver(() => {
-      if (!fig.classList.contains("is-vis")) return;
-      mo.disconnect();
-      run();
-    });
-    mo.observe(fig, { attributes: true, attributeFilter: ["class"] });
-  })();
 
   // The pinned sentence swap. Progress runs 0 to 1 over the scroll the stage
   // stays pinned for; the subject swaps first, then "every" for "your", then

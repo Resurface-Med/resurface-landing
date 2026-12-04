@@ -140,6 +140,9 @@ const jsonLd = {
         filter: none !important;
       }
       .books-float { opacity: 1 !important; transform: none !important; }
+      .proof-beat, .ink.is-typed { opacity: 1 !important; transform: none !important; filter: none !important; }
+      .ink.write { clip-path: none !important; }
+      .ink.wrong::after { transform: rotate(-7deg) !important; }
       .nav, .brand, .nav-links > *, .nav-cta {
         opacity: 1 !important;
         transform: none !important;
@@ -419,29 +422,32 @@ const jsonLd = {
       >
         <p class="proof-stem">Normal arterial blood pH is approximately:</p>
 
+        <!-- Plays once on reveal, in order: each answer writes itself in, the
+             wrong ones are struck through, and the last 7.4 sharpens in as
+             type. --d is each mark's start in ms, --row each row's. -->
         <ol class="proof-beats">
-          <li class="proof-beat is-messy" style="--i: 0">
+          <li class="proof-beat is-messy" style="--row: 0">
             <span class="proof-label">First try</span>
             <p class="proof-line" aria-hidden="true">
-              <span class="ink wrong">7.0</span>
-              <span class="ink wrong is-soft">7.8</span>
-              <span class="ink unsure">?</span>
+              <span class="ink write wrong" style="--d: 200">7.0</span>
+              <span class="ink write wrong is-soft" style="--d: 750">7.8</span>
+              <span class="ink write unsure" style="--d: 1300">?</span>
             </p>
           </li>
 
-          <li class="proof-beat is-settling" style="--i: 1">
+          <li class="proof-beat is-settling" style="--row: 1600">
             <span class="proof-label">A few days later</span>
             <p class="proof-line" aria-hidden="true">
-              <span class="ink wrong is-faint">7.0</span>
-              <span class="ink right is-hand">7.4</span>
-              <span class="ink wrong is-faint">7.8</span>
+              <span class="ink write right is-hand" style="--d: 1750">7.4</span>
+              <span class="ink write wrong is-faint" style="--d: 2250">7.0</span>
+              <span class="ink write wrong is-faint" style="--d: 2400">7.8</span>
             </p>
           </li>
 
-          <li class="proof-beat is-known" style="--i: 2">
+          <li class="proof-beat is-known" style="--row: 2750">
             <span class="proof-label">Once you know it</span>
             <p class="proof-line" aria-hidden="true">
-              <span class="ink right is-typed">7.4</span>
+              <span class="ink right is-typed" style="--d: 2850">7.4</span>
             </p>
           </li>
         </ol>
@@ -1240,7 +1246,14 @@ const jsonLd = {
 
   .why-proof {
     margin: 0;
-    max-width: 28em;
+    max-width: 30em;
+    padding: clamp(22px, 2.6vw, 32px);
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 24px 60px rgba(10, 25, 90, 0.18);
   }
 
   .proof-stem {
@@ -1257,20 +1270,27 @@ const jsonLd = {
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 18px;
   }
 
   .proof-beat {
     display: grid;
     grid-template-columns: minmax(7.5em, 9.5em) minmax(0, 1fr);
     gap: 12px 16px;
-    align-items: baseline;
+    align-items: center;
+    min-height: 3.4em;
+    padding: 14px 0;
     opacity: 0;
     transform: translateY(10px);
     transition:
       opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
       transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    transition-delay: calc(var(--i, 0) * 90ms + 40ms);
+    transition-delay: calc(var(--row, 0) * 1ms);
+  }
+  .proof-beat + .proof-beat {
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .proof-beat:last-child {
+    padding-bottom: 0;
   }
   .why-proof.is-vis .proof-beat {
     opacity: 1;
@@ -1290,13 +1310,39 @@ const jsonLd = {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.5em 0.9em;
+    gap: 0.5em 1.2em;
   }
 
   .ink {
     position: relative;
     display: inline-block;
     line-height: 1;
+  }
+
+  /* Handwriting: a wipe left to right, with room either side for Caveat's
+     overhangs and the strike's. */
+  .ink.write {
+    clip-path: inset(-40% 100% -40% -20%);
+    transition: clip-path 0.5s cubic-bezier(0.45, 0, 0.3, 1) calc(var(--d) * 1ms);
+  }
+  .is-vis .ink.write {
+    clip-path: inset(-40% -20% -40% -20%);
+  }
+  .ink.wrong::after {
+    content: "";
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    top: 54%;
+    height: 2.5px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.8);
+    transform: rotate(-7deg) scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.28s cubic-bezier(0.5, 0, 0.2, 1) calc((var(--d) + 440) * 1ms);
+  }
+  .is-vis .ink.wrong::after {
+    transform: rotate(-7deg) scaleX(1);
   }
 
   /* First try — messy guesses */
@@ -1315,11 +1361,6 @@ const jsonLd = {
     transform: rotate(-3deg);
     opacity: 0.7;
   }
-  .is-messy .ink.wrong {
-    text-decoration: line-through;
-    text-decoration-thickness: 2.5px;
-    text-decoration-color: rgba(255, 255, 255, 0.75);
-  }
   .is-messy .ink.is-soft {
     opacity: 0.45;
   }
@@ -1333,9 +1374,9 @@ const jsonLd = {
     font-weight: 600;
     font-size: clamp(22px, 2.4vw, 28px);
     color: rgba(255, 255, 255, 0.5);
-    text-decoration: line-through;
-    text-decoration-thickness: 2px;
-    text-decoration-color: rgba(255, 255, 255, 0.4);
+  }
+  .is-settling .ink.wrong::after {
+    height: 2px;
   }
   .is-settling .ink.is-faint {
     opacity: 0.32;
@@ -1355,6 +1396,19 @@ const jsonLd = {
     font-size: clamp(34px, 4vw, 48px);
     letter-spacing: -1.2px;
     color: #fff;
+    opacity: 0;
+    filter: blur(12px);
+    transform: translateY(0.25em) scale(1.04);
+    transition:
+      opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--d) * 1ms);
+  }
+  .is-vis .is-known .ink.right.is-typed {
+    opacity: 1;
+    filter: none;
+    transform: none;
   }
 
   @media (max-width: 900px) {
@@ -1423,9 +1477,19 @@ const jsonLd = {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .proof-beat {
+    .proof-beat,
+    .is-known .ink.right.is-typed {
       opacity: 1;
+      filter: none;
       transform: none;
+      transition: none;
+    }
+    .ink.write {
+      clip-path: none;
+      transition: none;
+    }
+    .ink.wrong::after {
+      transform: rotate(-7deg);
       transition: none;
     }
   }

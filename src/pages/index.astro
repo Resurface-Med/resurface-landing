@@ -301,9 +301,12 @@ const jsonLd = {
   <section class="light ai-band" id="ai">
     <div class="wrap">
       <div class="ai-copy">
-        <!-- Words light up in reading order as the page scrolls. Lit is the
-             default, so with JS off or reduced motion it is plain text. -->
-        <h2 class="ai-heading section-h" data-scrub>
+        <!-- A magnifying lens reads the heading as the page scrolls: words
+             under it show enlarged, words behind it light up. Lit is the
+             default and the lens is hidden, so with JS off or reduced motion
+             it is plain text. The magnified copy must lay out identically to
+             the real words, so both come from the same markup. -->
+        <h2 class="ai-heading section-h" data-lens>
           {
             aiHeading.map(({ w, key }, i) => (
               <>
@@ -312,6 +315,17 @@ const jsonLd = {
               </>
             ))
           }
+          <span class="lens-mag" aria-hidden="true">
+            {
+              aiHeading.map(({ w, key }, i) => (
+                <>
+                  <span class:list={["w", { "w--key": key }]}>{w}</span>
+                  {key || i < 3 ? " " : <br />}
+                </>
+              ))
+            }
+          </span>
+          <span class="lens-ring" aria-hidden="true"></span>
         </h2>
         <div data-reveal>
           <p class="ai-solve">
@@ -1759,15 +1773,69 @@ const jsonLd = {
   .ai-heading .w--key {
     color: var(--blue);
   }
-  .ai-heading.is-scrub .w {
+  .ai-heading {
+    position: relative;
+  }
+  .ai-heading.is-lens > .w {
     color: #cdd5ec;
     transition: color 0.35s ease;
   }
-  .ai-heading.is-scrub .w.is-lit {
+  .ai-heading.is-lens > .w.is-lit {
     color: var(--ink);
   }
-  .ai-heading.is-scrub .w--key.is-lit {
+  .ai-heading.is-lens > .w--key.is-lit {
     color: var(--blue);
+  }
+
+  /* The magnified copy sits exactly over the real words, cut to a circle at
+     the lens and scaled about its centre. Its panel background hides the
+     unmagnified words underneath. The clip radius is divided by the scale
+     because the clip scales with the element. */
+  .lens-mag,
+  .lens-ring {
+    display: none;
+  }
+  .is-lens .lens-mag {
+    --zoom: 1.28;
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: var(--panel);
+    clip-path: circle(calc(var(--lr) / var(--zoom)) at var(--lx) var(--ly));
+    transform: scale(var(--zoom));
+    transform-origin: var(--lx) var(--ly);
+    opacity: var(--lo);
+    pointer-events: none;
+  }
+  .is-lens .lens-ring {
+    display: block;
+    position: absolute;
+    left: var(--lx);
+    top: var(--ly);
+    width: calc(var(--lr) * 2);
+    height: calc(var(--lr) * 2);
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.55), transparent 42%);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.6),
+      0 10px 24px rgba(15, 27, 61, 0.16);
+    transform: translate(-50%, -50%);
+    opacity: var(--lo);
+    pointer-events: none;
+  }
+  /* The handle, off the lower right of the rim. */
+  .is-lens .lens-ring::after {
+    content: "";
+    position: absolute;
+    left: 86%;
+    top: 86%;
+    width: 0.62em;
+    height: 0.16em;
+    border-radius: 99px;
+    background: var(--ink);
+    transform: rotate(45deg);
+    transform-origin: 0 50%;
   }
   .ai-solve {
     margin: 18px auto 0;
@@ -2213,25 +2281,61 @@ const jsonLd = {
     targets.forEach((el) => io.observe(el));
   })();
 
-  // Scroll-lit heading: words fill in reading order between the heading's
-  // top reaching 85% of the viewport and its bottom reaching 45%.
+  // Magnifying lens over the heading. Scroll progress runs from the heading's
+  // top at 90% of the viewport to its bottom at 35%; over that the lens walks
+  // from word centre to word centre, and each word lights once it is passed.
   (() => {
-    const head = document.querySelector<HTMLElement>("[data-scrub]");
+    const head = document.querySelector<HTMLElement>("[data-lens]");
     if (!head || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const words = Array.from(head.querySelectorAll<HTMLElement>(".w"));
-    head.classList.add("is-scrub");
+    const words = Array.from(head.querySelectorAll<HTMLElement>(":scope > .w"));
+    head.classList.add("is-lens");
+
+    // Path through every word centre, with a lead-in and lead-out off the
+    // ends so the lens enters and leaves the sentence rather than popping.
+    let pts: { x: number; y: number }[] = [];
+    let at: number[] = [];
+    let total = 1;
+    const measure = () => {
+      const r = parseFloat(getComputedStyle(head).fontSize) * 1.4;
+      head.style.setProperty("--lr", `${r}px`);
+      const c = words.map((w) => ({
+        x: w.offsetLeft + w.offsetWidth / 2,
+        y: w.offsetTop + w.offsetHeight / 2,
+      }));
+      const first = words[0];
+      const last = words[words.length - 1];
+      pts = [
+        { x: first.offsetLeft - r, y: c[0].y },
+        ...c,
+        { x: last.offsetLeft + last.offsetWidth + r, y: c[c.length - 1].y },
+      ];
+      at = [0];
+      for (let i = 1; i < pts.length; i++) {
+        at.push(at[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+      }
+      total = at[at.length - 1];
+    };
 
     let queued = false;
     const update = () => {
       queued = false;
       const r = head.getBoundingClientRect();
       const vh = window.innerHeight;
-      const start = vh * 0.85;
-      const end = vh * 0.45 - r.height;
+      const start = vh * 0.9;
+      const end = vh * 0.35 - r.height;
       const p = Math.min(1, Math.max(0, (start - r.top) / (start - end)));
-      const lit = Math.round(p * words.length);
-      words.forEach((w, i) => w.classList.toggle("is-lit", i < lit));
+
+      const d = p * total;
+      let i = 1;
+      while (i < at.length - 1 && at[i] < d) i++;
+      const t = (d - at[i - 1]) / (at[i] - at[i - 1] || 1);
+      head.style.setProperty("--lx", `${pts[i - 1].x + (pts[i].x - pts[i - 1].x) * t}px`);
+      head.style.setProperty("--ly", `${pts[i - 1].y + (pts[i].y - pts[i - 1].y) * t}px`);
+      head.style.setProperty("--lo", String(Math.min(1, p / 0.06, (1 - p) / 0.06)));
+
+      // pts[k + 1] is word k's centre.
+      words.forEach((w, k) => w.classList.toggle("is-lit", d >= at[k + 1]));
     };
     const onScroll = () => {
       if (queued) return;
@@ -2240,7 +2344,15 @@ const jsonLd = {
     };
 
     addEventListener("scroll", onScroll, { passive: true });
-    addEventListener("resize", onScroll);
+    addEventListener("resize", () => {
+      measure();
+      onScroll();
+    });
+    document.fonts?.ready.then(() => {
+      measure();
+      update();
+    });
+    measure();
     update();
   })();
 

@@ -1,53 +1,59 @@
 ---
 /**
- * Puzzle metaphor: generic banks leave a missing piece from your course spec,
- * while Resurface includes it. A short animation plays once on reveal.
+ * Coverage heatmap: a fast visual that shows broad banks leaving gaps while
+ * Resurface covers the whole course. It plays once on reveal, then stays put.
  */
 ---
 
-<figure class="puzzle" aria-label="A puzzle shows big question banks missing one course-specific piece, while Resurface includes the full picture.">
-  <svg viewBox="0 0 560 360" role="img" aria-hidden="true">
-    <text class="p-label p-label--left" x="130" y="42">Big question banks</text>
-    <text class="p-label p-label--right" x="430" y="42">Resurface</text>
+<figure
+  class="heatmap"
+  aria-label="A coverage heatmap shows topic-by-topic gaps in big question banks, while Resurface covers the full course."
+>
+  <div class="hm-card">
+    <div class="hm-grid" role="img" aria-hidden="true">
+      <div class="hm-cell hm-head"></div>
+      <div class="hm-cell hm-head hm-head--muted">Big bank</div>
+      <div class="hm-cell hm-head hm-head--blue">Resurface</div>
 
-    <g class="p-grid p-grid--left">
-      <rect class="p-piece p-piece--grey" x="40" y="70" width="90" height="72" rx="12"></rect>
-      <rect class="p-piece p-piece--grey" x="140" y="70" width="90" height="72" rx="12"></rect>
-      <rect class="p-piece p-piece--grey" x="40" y="152" width="90" height="72" rx="12"></rect>
-      <rect class="p-hole" x="140" y="152" width="90" height="72" rx="12"></rect>
-      <rect class="p-piece p-piece--grey" x="40" y="234" width="90" height="72" rx="12"></rect>
-      <rect class="p-piece p-piece--grey" x="140" y="234" width="90" height="72" rx="12"></rect>
-    </g>
+      <div class="hm-cell hm-topic">Renal handling</div>
+      <div class="hm-cell hm-box hm-box--mid"></div>
+      <div class="hm-cell hm-box hm-box--full"></div>
 
-    <g class="p-grid p-grid--right">
-      <rect class="p-piece p-piece--blue" x="330" y="70" width="90" height="72" rx="12"></rect>
-      <rect class="p-piece p-piece--blue" x="430" y="70" width="90" height="72" rx="12"></rect>
-      <rect class="p-piece p-piece--blue" x="330" y="152" width="90" height="72" rx="12"></rect>
-      <rect class="p-piece p-piece--blue p-fit" x="430" y="152" width="90" height="72" rx="12"></rect>
-      <rect class="p-piece p-piece--blue" x="330" y="234" width="90" height="72" rx="12"></rect>
-      <rect class="p-piece p-piece--blue" x="430" y="234" width="90" height="72" rx="12"></rect>
-    </g>
+      <div class="hm-cell hm-topic">Course wording</div>
+      <div class="hm-cell hm-box hm-box--low"></div>
+      <div class="hm-cell hm-box hm-box--full"></div>
 
-    <g class="p-missing">
-      <rect class="p-piece p-piece--accent" x="250" y="162" width="90" height="72" rx="12"></rect>
-    </g>
-  </svg>
+      <div class="hm-cell hm-topic">Lecture specifics</div>
+      <div class="hm-cell hm-box hm-box--gap"></div>
+      <div class="hm-cell hm-box hm-box--full"></div>
 
-  <figcaption class="p-key">
-    <span class="p-key__line">Big banks leave gaps. Resurface covers the full course.</span>
-    <span class="p-key__line p-key__line--detail">
-      <i aria-hidden="true"></i> Course-specific detail
-    </span>
-  </figcaption>
+      <div class="hm-cell hm-topic">Exam emphasis</div>
+      <div class="hm-cell hm-box hm-box--mid"></div>
+      <div class="hm-cell hm-box hm-box--full"></div>
+
+      <div class="hm-cell hm-topic">Your year</div>
+      <div class="hm-cell hm-box hm-box--low"></div>
+      <div class="hm-cell hm-box hm-box--full"></div>
+    </div>
+
+    <figcaption class="hm-key">
+      <span class="hm-key__item"><i class="hm-key__swatch hm-key__swatch--gap" aria-hidden="true"></i> missed</span>
+      <span class="hm-key__item"><i class="hm-key__swatch hm-key__swatch--mid" aria-hidden="true"></i> partial</span>
+      <span class="hm-key__item"><i class="hm-key__swatch hm-key__swatch--full" aria-hidden="true"></i> covered</span>
+    </figcaption>
+  </div>
 </figure>
 
 <style>
-  .puzzle {
+  .heatmap {
     margin: 0;
     width: 100%;
     max-width: 520px;
     margin-inline: auto;
-    padding: clamp(16px, 2.2vw, 26px);
+  }
+
+  .hm-card {
+    padding: clamp(16px, 2.2vw, 24px);
     border: 1px solid var(--line);
     border-radius: 22px;
     background: var(--white);
@@ -55,140 +61,164 @@
       0 4px 14px rgba(20, 44, 130, 0.04),
       0 22px 48px rgba(20, 44, 130, 0.1);
   }
-  .puzzle svg {
-    display: block;
-    width: 100%;
-    height: auto;
+
+  .hm-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(92px, 0.8fr) minmax(92px, 0.8fr);
+    gap: 8px 10px;
+    align-items: center;
   }
 
-  .p-label {
-    text-anchor: middle;
-    font-family: "Poppins", sans-serif;
-    font-size: 15px;
+  .hm-cell {
+    min-width: 0;
+  }
+
+  .hm-head {
+    padding-bottom: 4px;
+    font-size: 13px;
     font-weight: 700;
     letter-spacing: -0.2px;
-  }
-  .p-label--left { fill: var(--ink-soft); }
-  .p-label--right { fill: var(--blue); }
-
-  .p-piece {
-    stroke-width: 2;
-  }
-  .p-piece--grey {
-    fill: #f2f5ff;
-    stroke: #cdd8f2;
-  }
-  .p-piece--blue {
-    fill: rgba(53, 98, 245, 0.14);
-    stroke: rgba(53, 98, 245, 0.5);
-  }
-  .p-piece--accent {
-    fill: var(--blue);
-    stroke: var(--blue-deep);
-  }
-  .p-hole {
-    fill: none;
-    stroke: #c7d3f1;
-    stroke-width: 2;
-    stroke-dasharray: 7 7;
-  }
-
-  .p-key {
-    margin: 12px 0 0;
-    display: grid;
-    justify-items: center;
-    gap: 5px;
     text-align: center;
-    color: var(--ink);
+    color: var(--ink-faint);
   }
-  .p-key__line {
+  .hm-head--muted {
+    color: var(--ink-soft);
+  }
+  .hm-head--blue {
+    color: var(--blue);
+  }
+
+  .hm-topic {
     font-size: 14px;
     font-weight: 600;
     letter-spacing: -0.2px;
+    color: var(--ink);
   }
-  .p-key__line--detail {
+
+  .hm-box {
+    height: 38px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    background: var(--panel);
+  }
+  .hm-box--gap {
+    border-style: dashed;
+    border-color: #cad4ef;
+    background:
+      linear-gradient(135deg, rgba(202, 212, 239, 0.18) 25%, transparent 25%) 0 0 / 10px 10px,
+      linear-gradient(315deg, rgba(202, 212, 239, 0.18) 25%, transparent 25%) 0 0 / 10px 10px,
+      #fbfcff;
+  }
+  .hm-box--low {
+    border-color: rgba(53, 98, 245, 0.2);
+    background: linear-gradient(90deg, rgba(53, 98, 245, 0.22) 32%, #f5f8ff 32%);
+  }
+  .hm-box--mid {
+    border-color: rgba(53, 98, 245, 0.28);
+    background: linear-gradient(90deg, rgba(53, 98, 245, 0.38) 62%, #eef3ff 62%);
+  }
+  .hm-box--full {
+    border-color: rgba(53, 98, 245, 0.4);
+    background: linear-gradient(90deg, rgba(53, 98, 245, 0.84), rgba(53, 98, 245, 0.72));
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  }
+
+  .hm-key {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .hm-key__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     font-size: 12px;
     font-weight: 600;
     color: var(--ink-soft);
   }
-  .p-key__line--detail i {
-    display: inline-block;
-    width: 10px;
-    height: 10px;
-    margin-right: 5px;
-    border-radius: 3px;
-    background: var(--blue);
-    vertical-align: -1px;
+  .hm-key__swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 5px;
+    border: 1px solid var(--line);
+  }
+  .hm-key__swatch--gap {
+    border-style: dashed;
+    border-color: #cad4ef;
+    background: #fbfcff;
+  }
+  .hm-key__swatch--mid {
+    border-color: rgba(53, 98, 245, 0.28);
+    background: linear-gradient(90deg, rgba(53, 98, 245, 0.38) 62%, #eef3ff 62%);
+  }
+  .hm-key__swatch--full {
+    border-color: rgba(53, 98, 245, 0.4);
+    background: linear-gradient(90deg, rgba(53, 98, 245, 0.84), rgba(53, 98, 245, 0.72));
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .p-grid--left .p-piece,
-    .p-grid--right .p-piece {
+    .hm-head,
+    .hm-topic,
+    .hm-box,
+    .hm-key {
       opacity: 0;
       transform: translateY(8px);
       transition:
         opacity 0.45s ease,
         transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .p-missing {
-      opacity: 0;
-      transform: translateX(-18px);
-      transition:
-        opacity 0.55s ease,
-        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-    }
 
-    :global(.is-vis) .p-grid--left .p-piece,
-    :global(.is-vis) .p-grid--right .p-piece {
+    :global(.is-vis) .hm-head,
+    :global(.is-vis) .hm-topic,
+    :global(.is-vis) .hm-box,
+    :global(.is-vis) .hm-key {
       opacity: 1;
       transform: none;
     }
-    :global(.is-vis) .p-grid--left .p-piece:nth-child(1),
-    :global(.is-vis) .p-grid--right .p-piece:nth-child(1) { transition-delay: 0.1s; }
-    :global(.is-vis) .p-grid--left .p-piece:nth-child(2),
-    :global(.is-vis) .p-grid--right .p-piece:nth-child(2) { transition-delay: 0.18s; }
-    :global(.is-vis) .p-grid--left .p-piece:nth-child(3),
-    :global(.is-vis) .p-grid--right .p-piece:nth-child(3) { transition-delay: 0.26s; }
-    :global(.is-vis) .p-grid--left .p-piece:nth-child(4),
-    :global(.is-vis) .p-grid--right .p-piece:nth-child(4) { transition-delay: 0.34s; }
-    :global(.is-vis) .p-grid--left .p-piece:nth-child(5),
-    :global(.is-vis) .p-grid--right .p-piece:nth-child(5) { transition-delay: 0.42s; }
-    :global(.is-vis) .p-grid--left .p-piece:nth-child(6),
-    :global(.is-vis) .p-grid--right .p-piece:nth-child(6) { transition-delay: 0.5s; }
 
-    :global(.is-vis) .p-missing {
-      opacity: 1;
-      transform: none;
-      transition-delay: 0.85s;
-    }
-
-    :global(.is-vis) .p-fit {
-      animation: piecePulse 0.7s ease 1.45s 1 both;
-    }
-  }
-
-  @keyframes piecePulse {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.06); }
-    100% { transform: scale(1); }
+    :global(.is-vis) .hm-head:nth-child(2) { transition-delay: 0.08s; }
+    :global(.is-vis) .hm-head:nth-child(3) { transition-delay: 0.16s; }
+    :global(.is-vis) .hm-topic:nth-child(4),
+    :global(.is-vis) .hm-box:nth-child(5),
+    :global(.is-vis) .hm-box:nth-child(6) { transition-delay: 0.24s; }
+    :global(.is-vis) .hm-topic:nth-child(7),
+    :global(.is-vis) .hm-box:nth-child(8),
+    :global(.is-vis) .hm-box:nth-child(9) { transition-delay: 0.34s; }
+    :global(.is-vis) .hm-topic:nth-child(10),
+    :global(.is-vis) .hm-box:nth-child(11),
+    :global(.is-vis) .hm-box:nth-child(12) { transition-delay: 0.44s; }
+    :global(.is-vis) .hm-topic:nth-child(13),
+    :global(.is-vis) .hm-box:nth-child(14),
+    :global(.is-vis) .hm-box:nth-child(15) { transition-delay: 0.54s; }
+    :global(.is-vis) .hm-topic:nth-child(16),
+    :global(.is-vis) .hm-box:nth-child(17),
+    :global(.is-vis) .hm-box:nth-child(18) { transition-delay: 0.64s; }
+    :global(.is-vis) .hm-key { transition-delay: 0.82s; }
   }
 
   @media (max-width: 560px) {
-    .puzzle {
+    .hm-card {
       padding: 14px;
       border-radius: 18px;
     }
-    .p-label {
-      font-size: 13px;
+    .hm-grid {
+      grid-template-columns: minmax(0, 1.1fr) 74px 74px;
+      gap: 7px 8px;
     }
-    .p-key {
+    .hm-head {
+      font-size: 11.5px;
+    }
+    .hm-topic {
       font-size: 12.5px;
     }
-    .p-key__line {
-      font-size: 12.5px;
+    .hm-box {
+      height: 32px;
+      border-radius: 10px;
     }
-    .p-key__line--detail {
-      font-size: 11px;
+    .hm-key {
+      gap: 10px;
     }
   }
 </style>

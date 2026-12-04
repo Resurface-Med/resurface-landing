@@ -417,17 +417,45 @@ const jsonLd = {
   <Wave from="var(--panel)" to="var(--blue)" flip />
 
   <!-- ============================================= BLUE: WHY IT WORKS -->
-  <!-- One question. Three attempts. Hand → known. -->
   <section class="why" id="why">
-    <div class="wrap why-grid">
-      <div class="why-copy-block" data-reveal>
-        <h2>It gets easier.</h2>
-        <p class="why-lead">
-          If you only answer a question once, you will forget it. Resurface asks
-          the same questions again later. Wrong ones come back sooner. Right
-          ones wait longer. That way you keep working on what you still need.
-        </p>
+    <!-- The heading pins and steps through the scheduler's real intervals
+         (resurface-app src/lib/sm2.js: wrong 1 day, right 3, again 10, then
+         x2.5) as the page scrolls. With JS off or reduced motion it shows the
+         first rule and nothing pins; the paragraph states the rest. -->
+    <div class="why-pin" data-steps>
+      <div class="why-stage">
+        <div class="wrap">
+          <div class="why-copy">
+            <p class="why-kicker">How Resurface picks your questions</p>
+            <h2
+              class="why-heading section-h"
+              aria-label="Got it wrong? Back tomorrow. Got it right? Back in 3 days. Right again? Back in 10 days. Know it well? Back in a month."
+            >
+              <span class="steps steps--line" aria-hidden="true">
+                <span>Got it wrong?</span>
+                <span>Got it right?</span>
+                <span>Right again?</span>
+                <span>Know it well?</span>
+              </span>
+              <span class="why-line2" aria-hidden="true">
+                Back{" "}<span class="steps steps--word"><span>tomorrow.</span><span>in 3 days.</span><span>in 10 days.</span><span>in a month.</span></span>
+              </span>
+            </h2>
+            <div class="why-after">
+              <p class="why-lead">
+                Every question you answer gets its own schedule. Miss one and it
+                comes back tomorrow, then more often from then on. Get one right
+                and Resurface waits longer each time. So your revision goes on
+                your weak spots, not on what you already know.
+              </p>
+              <p class="why-note">Timed using over 12,000 real answers from students.</p>
+            </div>
+          </div>
+        </div>
       </div>
+    </div>
+
+    <div class="wrap why-grid">
 
       <!-- The dashboard's activity map, filling in a week at a time. -->
       <figure
@@ -1204,14 +1232,15 @@ const jsonLd = {
   }
 
   /* ------------------------------------------------------------------ WHY */
-  /* One question, three attempts. Hand → known. No timeline chrome. */
+  /* clip, not hidden: hidden makes the section a scroll container and the
+     pinned heading inside it stops sticking. */
   .why {
     background: var(--blue);
     color: #fff;
     padding: clamp(40px, 6vh, 72px) 0;
     position: relative;
     scroll-margin-top: 100px;
-    overflow: hidden;
+    overflow: clip;
   }
   .why::before {
     content: "";
@@ -1229,34 +1258,94 @@ const jsonLd = {
     pointer-events: none;
   }
 
-  .why-grid {
+  .why-copy {
     position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-    gap: clamp(28px, 4vw, 56px);
-    align-items: center;
+    max-width: 680px;
+    margin-inline: auto;
+    text-align: center;
   }
-
-  .why-copy-block {
-    max-width: 32em;
-  }
-  .why-copy-block h2 {
+  .why-kicker {
     margin: 0 0 14px;
-    font-size: clamp(28px, 3.4vw, 44px);
-    font-weight: 600;
-    letter-spacing: -1.2px;
-    line-height: 1.08;
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .why-heading {
+    margin: 0;
+    color: #fff;
+  }
+  .why-heading > span {
+    display: block;
+  }
+  .why-heading .steps {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .why-heading .steps--word {
+    display: inline-grid;
+    color: #c9d8ff;
+  }
+  .steps > span {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+  }
+  .steps > span + span {
+    display: none;
+  }
+  .why-after {
+    margin-top: 18px;
   }
   .why-lead {
-    margin: 0;
+    margin: 0 auto;
+    max-width: 30em;
     font-size: clamp(16px, 1.55vw, 18.5px);
     font-weight: 500;
     letter-spacing: -0.2px;
     line-height: 1.45;
     color: #fff;
   }
+  .why-note {
+    margin: 14px 0 0;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.65);
+  }
+
+  /* Scrubbed by scroll from the script, which sets each step's opacity, blur
+     and lift, the time slot's width, and --after on the paragraph. */
+  .why.is-steps {
+    padding-top: 0;
+  }
+  .is-steps .why-pin {
+    height: 340vh;
+  }
+  .is-steps .why-stage {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    height: 100vh;
+    height: 100svh;
+  }
+  .why-stage > .wrap {
+    width: 100%;
+  }
+  .is-steps .steps > span + span {
+    display: block;
+  }
+  .is-steps .why-after {
+    opacity: var(--after);
+    transform: translateY(calc((1 - var(--after)) * 18px));
+  }
+
+  .why-grid {
+    position: relative;
+    display: flex;
+    justify-content: center;
+  }
 
   .why-proof {
+    width: 100%;
     margin: 0;
     max-width: 30em;
     padding: clamp(22px, 2.6vw, 32px);
@@ -1352,26 +1441,9 @@ const jsonLd = {
     color: rgba(255, 255, 255, 0.6);
   }
 
-  @media (max-width: 900px) {
-    .why-grid {
-      grid-template-columns: 1fr;
-      gap: 28px;
-      align-items: start;
-    }
-    .why-copy-block {
-      max-width: 36em;
-    }
-    .why-proof {
-      max-width: none;
-    }
-  }
-
   @media (max-width: 560px) {
     .why {
       padding: 36px 0;
-    }
-    .why-copy-block h2 {
-      margin-bottom: 10px;
     }
     .why-proof {
       padding: 20px 18px;
@@ -2259,6 +2331,75 @@ const jsonLd = {
       run();
     });
     mo.observe(fig, { attributes: true, attributeFilter: ["class"] });
+  })();
+
+  // The scheduler's rules, stepped through while the heading is pinned. Each
+  // step holds, then blurs up and away as the next sharpens in from below;
+  // the paragraph rises in once the last rule has landed.
+  (() => {
+    const pin = document.querySelector<HTMLElement>("[data-steps]");
+    const band = pin?.closest("section");
+    if (!pin || !band || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const line = [...pin.querySelectorAll<HTMLElement>(".steps--line > span")];
+    const slot = pin.querySelector<HTMLElement>(".steps--word")!;
+    const word = [...slot.children] as HTMLElement[];
+    const after = pin.querySelector<HTMLElement>(".why-after")!;
+    band.classList.add("is-steps");
+
+    let widths: number[] = [];
+    const measure = () => {
+      widths = word.map((w) => w.offsetWidth);
+    };
+
+    const ease = (from: number, to: number, p: number) => {
+      const t = Math.min(1, Math.max(0, (p - from) / (to - from)));
+      return t * t * (3 - 2 * t);
+    };
+    // Three changes over the pinned scroll, each with a hold either side.
+    const changes = [
+      [0.1, 0.26],
+      [0.34, 0.5],
+      [0.58, 0.74],
+    ];
+
+    const place = (el: HTMLElement, t: number) => {
+      const a = Math.min(1, Math.abs(t));
+      el.style.opacity = String(1 - a);
+      el.style.filter = a ? `blur(${a * 14}px)` : "";
+      el.style.transform = t ? `translateY(${-t * 0.4}em)` : "";
+    };
+
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const r = pin.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, -r.top / (r.height - window.innerHeight)));
+      const x = changes.reduce((sum, [a, b]) => sum + ease(a, b, p), 0);
+      line.forEach((el, k) => place(el, x - k));
+      word.forEach((el, k) => place(el, x - k));
+      const i = Math.min(widths.length - 2, Math.floor(x));
+      const f = x - i;
+      slot.style.width = `${widths[i] + (widths[i + 1] - widths[i]) * f}px`;
+      after.style.setProperty("--after", String(ease(0.8, 0.92, p)));
+    };
+    const onScroll = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    };
+
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", () => {
+      measure();
+      onScroll();
+    });
+    document.fonts?.ready.then(() => {
+      measure();
+      update();
+    });
+    measure();
+    update();
   })();
 
   // The pinned sentence swap. Progress runs 0 to 1 over the scroll the stage

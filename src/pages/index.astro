@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Footer from "../components/Footer.astro";
-import CourseVenn from "../components/CourseVenn.astro";
+import HowDemo from "../components/HowDemo.astro";
 import Wave from "../components/Wave.astro";
 /* Nine real questions, one per deck, lifted from the question bank so the
    demo shows the actual product rather than a mock-up of it. */
@@ -295,8 +295,8 @@ const jsonLd = {
   <Wave from="var(--blue)" to="var(--panel)" />
 
   <!-- ========================= LIGHT: PROBLEM → SOLUTION (AI) -->
-  <!-- Right after the hero: what the big banks miss, and that the
-       ready-made questions cover it. -->
+  <!-- Right after the hero: name the pain, then show the fix with the
+       product loop (lecture in → questions out → answered). -->
   <section class="light ai-band" id="ai">
     <div class="wrap">
       <div class="ai-layout">
@@ -317,7 +317,7 @@ const jsonLd = {
         </div>
 
         <div class="ai-demo" data-reveal>
-          <CourseVenn />
+          <HowDemo tone="light" showSteps={false} />
         </div>
       </div>
     </div>

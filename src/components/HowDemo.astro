@@ -1,0 +1,731 @@
+---
+/**
+ * How it works, animated: pick your year and module, the ready-made decks
+ * for it fill in, then the real practice session appears and one answer lands.
+ *
+ * The three steps can sit under the frame (`showSteps`) or live in the
+ * section copy instead — same information, not said twice in one column.
+ *
+ * Everything is drawn in DOM rather than imported as artwork, because the
+ * parts have to move independently: a row is tapped, a list slides, a bar
+ * fills. A flat image cannot do any of that.
+ *
+ * `tone`: "field" (default) for the blue hero; "light" for the pale panel.
+ */
+interface Props {
+  tone?: "field" | "light";
+  showSteps?: boolean;
+}
+
+const { tone = "field", showSteps = true } = Astro.props;
+
+const STEPS = [
+  { n: "1", label: "Pick your year and module" },
+  { n: "2", label: "Open the decks for it" },
+  { n: "3", label: "Answer questions built on your lectures" },
+];
+
+const YEARS = ["Year 1", "Year 2", "Year 3"];
+const PICK_YEAR = 1;
+const MODULES = ["Cardiovascular", "Renal", "Respiratory", "Gastrointestinal"];
+const PICK_MODULE = 1;
+const DECKS = [
+  { name: "Acute kidney injury", n: 24 },
+  { name: "Glomerular disease", n: 18 },
+  { name: "Fluids & electrolytes", n: 21 },
+  { name: "Renal pharmacology", n: 15 },
+];
+const TOTAL = DECKS.reduce((a, d) => a + d.n, 0);
+
+const OPTS = [
+  "Muddy brown granular casts",
+  "Red cell casts",
+  "Urine sodium < 20 mmol/L",
+  "Urine osmolality < 350 mOsm/kg",
+  "Bilateral hydronephrosis",
+];
+const LETTERS = ["A", "B", "C", "D", "E"];
+const CORRECT = 2;
+---
+
+<div class="hw" data-how-demo data-tone={tone} data-total={TOTAL}>
+  <!-- A bounded space, so the animation has an area rather than floating in
+       the column. Everything below aligns to this frame's edges. -->
+  <div class="hw-frame">
+    <div class="hw-stage">
+    <div class="hw-app" data-app>
+      <div class="hw-app__bar" aria-hidden="true">
+        <span></span><span></span><span></span>
+        <p>Resurface</p>
+      </div>
+
+      <div class="hw-app__body">
+        <!-- ACT 1 — choose the year, then the module -->
+        <div class="hw-screen" data-screen="pick">
+          <p class="hw-crumb" data-crumb>Your course</p>
+          <div class="hw-lists">
+            <ul class="hw-list" data-list="years">
+              {
+                YEARS.map((y, i) => (
+                  <li class="hw-row" data-row data-pick={i === PICK_YEAR ? "" : undefined}>
+                    <span class="hw-row__t">{y}</span>
+                    <span class="hw-row__chev" aria-hidden="true">›</span>
+                  </li>
+                ))
+              }
+            </ul>
+            <ul class="hw-list" data-list="modules">
+              {
+                MODULES.map((m, i) => (
+                  <li class="hw-row" data-row data-pick={i === PICK_MODULE ? "" : undefined}>
+                    <span class="hw-row__t">{m}</span>
+                    <span class="hw-row__chev" aria-hidden="true">›</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+
+        <!-- ACT 2 — the ready-made decks for that module -->
+        <div class="hw-screen" data-screen="decks">
+          <p class="hw-crumb">Year 2 › Renal</p>
+          <ul class="hw-decks">
+            {
+              DECKS.map((d) => (
+                <li class="hw-deck" data-deck>
+                  <span class="hw-deck__t">{d.name}</span>
+                  <span class="hw-deck__n">{d.n}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="hw-made"><b data-count>0</b> questions ready</p>
+        </div>
+
+        <!-- ACT 3 — real practice session chrome: field + question card -->
+        <div class="hw-screen" data-screen="answer">
+          <div class="hw-session">
+            <div class="hw-rail">
+              <span class="hw-exit">Exit</span>
+              <span class="hw-topic">Renal · Acute kidney injury</span>
+              <span class="hw-pos">3 / 20</span>
+            </div>
+            <div class="hw-progress" aria-hidden="true">
+              <i data-fill></i>
+            </div>
+            <div class="hw-qcard">
+              <p class="hw-stem">Which finding most supports a pre-renal cause of AKI?</p>
+              <ul class="hw-opts">
+                {
+                  OPTS.map((o, i) => (
+                    <li
+                      class="hw-opt"
+                      data-opt
+                      data-correct={i === CORRECT ? "true" : undefined}
+                    >
+                      <span class="hw-opt__letter" aria-hidden="true">
+                        {LETTERS[i]}
+                      </span>
+                      <span class="hw-opt__text">{o}</span>
+                      <span class="hw-opt__mark" aria-hidden="true">✓</span>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <!-- The steps: content first, and the animation lights whichever is live.
+       Optional when the parent section already lists the same three beats. -->
+  {showSteps && (
+    <ol class="hw-steps">
+      {STEPS.map((s, i) => (
+        <li data-step={i}>
+          <span class="hw-steps__n">{s.n}</span>
+          <span class="hw-steps__t">{s.label}</span>
+        </li>
+      ))}
+    </ol>
+  )}
+</div>
+
+<style>
+  .hw {
+    display: grid;
+    gap: 14px;
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+  }
+
+  /* The animation's own space: a glass panel on the field, same language as
+     everything else that floats here. The app sits inside its padding, so the
+     frame's edges are what the steps below line up with. */
+  .hw-frame {
+    position: relative;
+    padding: clamp(16px, 2vw, 26px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 22px;
+  }
+
+  .hw-stage {
+    position: relative;
+    width: 100%;
+    /* Tall enough for the practice session (rail + five options). */
+    aspect-ratio: 5 / 3.85;
+  }
+
+  /* ------------------------------------------------------------ THE APP */
+  .hw-app {
+    position: absolute;
+    inset: 0;
+    background: var(--white);
+    border-radius: 16px;
+    box-shadow:
+      0 2px 6px rgba(15, 27, 61, 0.06),
+      0 22px 54px rgba(20, 44, 130, 0.18);
+    overflow: hidden;
+    opacity: 0;
+    transition: background-color 0.25s ease;
+  }
+  /* Practice session: blue field, no fake browser chrome — matches the app. */
+  .hw-app.is-session {
+    background: var(--blue);
+  }
+  .hw-app.is-session .hw-app__bar {
+    display: none;
+  }
+  .hw-app.is-session .hw-app__body {
+    height: 100%;
+  }
+  .hw-app__bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 11px 15px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+  }
+  .hw-app__bar span {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--line);
+  }
+  .hw-app__bar p {
+    margin: 0 0 0 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.1px;
+    color: var(--ink-faint);
+  }
+  .hw-app__body {
+    position: relative;
+    height: calc(100% - 39px);
+  }
+  .hw-screen {
+    position: absolute;
+    inset: 0;
+    padding: 18px 22px;
+    opacity: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hw-crumb {
+    margin: 0 0 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    flex: none;
+  }
+
+  /* ACT 1 */
+  .hw-lists {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+  }
+  .hw-list {
+    position: absolute;
+    inset: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .hw-row {
+    display: flex;
+    align-items: center;
+    padding: 10px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 11px;
+    background: var(--white);
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .hw-row__t {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+    color: var(--ink);
+  }
+  .hw-row__chev {
+    font-size: 17px;
+    line-height: 1;
+    color: var(--ink-faint);
+  }
+  .hw-row.is-pending {
+    background: rgba(53, 98, 245, 0.1);
+    border-color: rgba(53, 98, 245, 0.4);
+  }
+  .hw-row.is-pending .hw-row__t,
+  .hw-row.is-pending .hw-row__chev {
+    color: var(--blue);
+  }
+
+  /* ACT 2 */
+  .hw-decks {
+    list-style: none;
+    margin: 0 0 14px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .hw-deck {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 11px;
+    background: var(--panel);
+    border: 1.5px solid var(--line);
+  }
+  .hw-deck__t {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hw-deck__n {
+    flex: none;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(53, 98, 245, 0.1);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--blue);
+    font-variant-numeric: tabular-nums;
+  }
+  .hw-made {
+    margin: auto 0 0;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+  .hw-made b {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.8px;
+    color: var(--blue);
+    margin-right: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ACT 3 — mirrors PracticeMode + QuestionCard */
+  .hw-screen[data-screen="answer"] {
+    padding: 10px 12px 12px;
+  }
+  .hw-session {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .hw-rail {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+  }
+  .hw-exit {
+    flex: none;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-pill);
+    padding: 5px 11px;
+    font-size: 11px;
+    font-weight: 500;
+    color: #fff;
+  }
+  .hw-topic {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.78);
+  }
+  .hw-pos {
+    margin-left: auto;
+    flex: none;
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+  .hw-progress {
+    height: 3px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.22);
+    overflow: hidden;
+    flex: none;
+  }
+  .hw-progress i {
+    display: block;
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: #fff;
+  }
+  .hw-qcard {
+    flex: 1;
+    min-height: 0;
+    background: #fff;
+    border-radius: 16px;
+    padding: 12px 12px 10px;
+    box-shadow:
+      0 4px 12px rgba(20, 44, 130, 0.06),
+      0 16px 36px rgba(20, 44, 130, 0.14);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .hw-stem {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.35px;
+    line-height: 1.28;
+    color: var(--ink);
+    flex: none;
+  }
+  .hw-opts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: none;
+  }
+  .hw-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 10px;
+    border: 1.5px solid rgba(15, 27, 61, 0.08);
+    border-radius: 10px;
+    background: #fff;
+    text-align: left;
+  }
+  .hw-opt__letter {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 700;
+    background: var(--wash);
+    color: var(--ink-faint);
+  }
+  .hw-opt__text {
+    flex: 1;
+    min-width: 0;
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: -0.15px;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .hw-opt__mark {
+    flex: none;
+    font-size: 12px;
+    font-weight: 700;
+    color: #1f9d55;
+    opacity: 0;
+  }
+  .hw-opt.is-pending {
+    background: rgba(53, 98, 245, 0.1);
+    border-color: rgba(53, 98, 245, 0.32);
+    box-shadow: 0 0 0 2px rgba(53, 98, 245, 0.14);
+  }
+  .hw-opt.is-pending .hw-opt__letter {
+    background: var(--blue);
+    color: #fff;
+  }
+  .hw-opt.is-pending .hw-opt__text {
+    color: var(--blue);
+  }
+  .hw-opt.is-correct {
+    background: rgba(31, 157, 85, 0.12);
+    border-color: rgba(31, 157, 85, 0.3);
+  }
+  .hw-opt.is-correct .hw-opt__letter {
+    background: #1f9d55;
+    color: #fff;
+  }
+  .hw-opt.is-correct .hw-opt__text {
+    color: #1f9d55;
+  }
+  .hw-opt.is-correct .hw-opt__mark {
+    opacity: 1;
+  }
+  .hw-opt.is-faded .hw-opt__letter {
+    background: var(--wash);
+    color: var(--ink-faint);
+  }
+  .hw-opt.is-faded .hw-opt__text {
+    color: var(--ink-faint);
+    font-weight: 450;
+  }
+
+  /* ---------------------------------------------------------- THE STEPS */
+  .hw-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .hw-steps li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 2px;
+    text-align: left;
+  }
+  .hw-steps__n {
+    flex-shrink: 0;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 11.5px;
+    font-weight: 700;
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
+  }
+  .hw-steps__t {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+    line-height: 1.3;
+    color: rgba(255, 255, 255, 0.55);
+    transition: color 0.3s ease;
+  }
+  .hw-steps li.is-on .hw-steps__n {
+    background: #fff;
+    color: var(--blue);
+  }
+  .hw-steps li.is-on .hw-steps__t {
+    color: #fff;
+  }
+
+  /* Light panel: solid white stage, ink steps — not glass-on-blue. */
+  .hw[data-tone="light"] .hw-frame {
+    border: 1px solid var(--line);
+    background: var(--white);
+    box-shadow:
+      0 4px 14px rgba(20, 44, 130, 0.04),
+      0 22px 48px rgba(20, 44, 130, 0.1);
+  }
+  .hw[data-tone="light"] .hw-steps__n {
+    background: var(--wash);
+    color: var(--ink-soft);
+  }
+  .hw[data-tone="light"] .hw-steps__t {
+    color: var(--ink-faint);
+  }
+  .hw[data-tone="light"] .hw-steps li.is-on .hw-steps__n {
+    background: var(--blue);
+    color: #fff;
+  }
+  .hw[data-tone="light"] .hw-steps li.is-on .hw-steps__t {
+    color: var(--ink);
+  }
+
+  @media (max-width: 1040px) {
+    .hw {
+      max-width: 420px;
+    }
+    .hw-row {
+      padding: 8px 12px;
+    }
+    .hw-deck {
+      padding: 7px 11px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .hw {
+      max-width: 320px;
+      gap: 12px;
+    }
+    .hw-frame {
+      padding: 12px;
+      border-radius: 18px;
+    }
+    .hw-stage {
+      aspect-ratio: 5 / 3.85;
+    }
+    .hw-app {
+      border-radius: 14px;
+    }
+    .hw-app__bar {
+      padding: 8px 12px;
+    }
+    .hw-app__bar span {
+      width: 7px;
+      height: 7px;
+    }
+    .hw-app__bar p {
+      font-size: 11px;
+    }
+    .hw-app__body {
+      height: calc(100% - 32px);
+    }
+    .hw-screen {
+      padding: 10px 12px;
+    }
+    .hw-crumb {
+      font-size: 9.5px;
+      margin-bottom: 7px;
+    }
+    .hw-list {
+      gap: 5px;
+    }
+    .hw-row {
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+    .hw-row__t {
+      font-size: 11.5px;
+    }
+    .hw-row__chev {
+      font-size: 14px;
+    }
+    .hw-decks {
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+    .hw-deck {
+      padding: 4px 9px;
+      border-radius: 8px;
+    }
+    .hw-deck__t {
+      font-size: 11px;
+    }
+    .hw-deck__n {
+      font-size: 10px;
+      padding: 1px 6px;
+    }
+    .hw-made {
+      font-size: 11.5px;
+    }
+    .hw-made b {
+      font-size: 19px;
+    }
+    .hw-screen[data-screen="answer"] {
+      padding: 8px 9px 9px;
+    }
+    .hw-session {
+      gap: 6px;
+    }
+    .hw-exit,
+    .hw-topic,
+    .hw-pos {
+      font-size: 10px;
+    }
+    .hw-exit {
+      padding: 4px 9px;
+    }
+    .hw-qcard {
+      border-radius: 12px;
+      padding: 9px 9px 8px;
+    }
+    .hw-stem {
+      font-size: 11.5px;
+      margin-bottom: 6px;
+    }
+    .hw-opts {
+      gap: 4px;
+    }
+    .hw-opt {
+      padding: 5px 8px;
+      border-radius: 8px;
+      gap: 6px;
+    }
+    .hw-opt__letter {
+      width: 17px;
+      height: 17px;
+      font-size: 9px;
+    }
+    .hw-opt__text {
+      font-size: 10px;
+    }
+    .hw-steps {
+      gap: 6px;
+    }
+    .hw-steps li {
+      gap: 10px;
+      padding: 5px 2px;
+    }
+    .hw-steps__n {
+      width: 18px;
+      height: 18px;
+      font-size: 10px;
+    }
+    .hw-steps__t {
+      font-size: 12px;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .hw {
+      max-width: 288px;
+    }
+  }
+</style>
+
+<script>
+  import { buildHowTimeline } from "../scripts/howTimeline.js";
+  buildHowTimeline();
+</script>

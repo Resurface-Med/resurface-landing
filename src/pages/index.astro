@@ -33,10 +33,6 @@ const subjects = [
 
 const marquee = "Made for your course, not every course. ";
 
-const aiHeading = "Big question banks miss the details your course teaches."
-  .split(" ")
-  .map((w, i) => ({ w, key: i >= 4 }));
-
 /* Shown on the page and given to search engines word for word. */
 const faqs = [
   {
@@ -300,43 +296,37 @@ const jsonLd = {
 
   <!-- ========================= LIGHT: PROBLEM → SOLUTION (AI) -->
   <section class="light ai-band" id="ai">
-    <div class="wrap">
-      <div class="ai-copy">
-        <!-- A magnifying lens reads the heading as the page scrolls: words
-             under it show enlarged, words behind it light up. Lit is the
-             default and the lens is hidden, so with JS off or reduced motion
-             it is plain text. The magnified copy must lay out identically to
-             the real words, so both come from the same markup. -->
-        <h2 class="ai-heading section-h" data-lens>
-          {
-            aiHeading.map(({ w, key }, i) => (
-              <>
-                <span class:list={["w", { "w--key": key }]}>{w}</span>
-                {key || i < 3 ? " " : <br />}
-              </>
-            ))
-          }
-          <span class="lens-mag" aria-hidden="true">
-            {
-              aiHeading.map(({ w, key }, i) => (
-                <>
-                  <span class:list={["w", { "w--key": key }]}>{w}</span>
-                  {key || i < 3 ? " " : <br />}
-                </>
-              ))
-            }
-          </span>
-          <span class="lens-ring" aria-hidden="true"></span>
-        </h2>
-        <div data-reveal>
-          <p class="ai-solve">
-            Resurface's ready-made questions follow your university's lectures,
-            so you revise the material your course actually covers.
-          </p>
-          <p class="ai-extra">
-            Got extra slides? Upload them and Resurface writes questions from
-            those too.
-          </p>
+    <!-- The heading pins while the page scrolls past and the sentence turns
+         from "Big question banks are made for every course." into "Resurface
+         is made for your course." The finished sentence is the default, so
+         with JS off or reduced motion it is plain text and nothing pins. -->
+    <div class="ai-pin" data-swap>
+      <div class="ai-stage">
+        <div class="wrap">
+          <div class="ai-copy">
+            <h2 class="ai-heading section-h" aria-label="Resurface is made for your course.">
+              <span class="swap swap--line" aria-hidden="true">
+                <span class="swap-a">Big question banks are</span>
+                <span class="swap-b">Resurface is</span>
+              </span>
+              <span class="ai-line2" aria-hidden="true">
+                made for{" "}
+                <span class="swap swap--word"><span class="swap-a">every</span><span class="swap-b">your</span></span>
+                {" "}course.
+              </span>
+            </h2>
+            <div class="ai-after">
+              <p class="ai-solve">
+                Big banks skip the details your course teaches. Resurface's
+                ready-made questions follow your university's lectures, so you
+                revise what your course actually covers.
+              </p>
+              <p class="ai-extra">
+                Got extra slides? Upload them and Resurface writes questions from
+                those too.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1771,72 +1761,65 @@ const jsonLd = {
     margin: 0 auto;
     max-width: 17em;
   }
-  .ai-heading .w--key {
-    color: var(--blue);
+  .ai-heading > span {
+    display: block;
   }
-  .ai-heading {
-    position: relative;
+  .ai-heading .swap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
   }
-  .ai-heading.is-lens > .w {
-    color: #cdd5ec;
-    transition: color 0.35s ease;
+  .ai-heading .swap--word {
+    display: inline-grid;
   }
-  .ai-heading.is-lens > .w.is-lit {
-    color: var(--ink);
+  .swap > span {
+    grid-area: 1 / 1;
+    white-space: nowrap;
   }
-  .ai-heading.is-lens > .w--key.is-lit {
+  .swap-a {
+    display: none;
+  }
+  .swap--word .swap-b {
     color: var(--blue);
   }
 
-  /* The magnified copy sits exactly over the real words, cut to a circle at
-     the lens and scaled about its centre. Its panel background hides the
-     unmagnified words underneath. The clip radius is divided by the scale
-     because the clip scales with the element. */
-  .lens-mag,
-  .lens-ring {
-    display: none;
+  /* Scrubbed by scroll: --s runs 0 to 1 on each swap and --after on the
+     copy below. The outgoing words blur and lift away as the new ones
+     sharpen up into place. */
+  .ai-band.is-swap {
+    padding: 0;
   }
-  .is-lens .lens-mag {
-    --zoom: 1.28;
+  .is-swap .ai-pin {
+    height: 250vh;
+  }
+  .is-swap .ai-stage {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    height: 100vh;
+    height: 100svh;
+  }
+  .ai-stage > .wrap {
+    width: 100%;
+  }
+  .is-swap .swap-a {
     display: block;
-    position: absolute;
-    inset: 0;
-    background: var(--panel);
-    clip-path: circle(calc(var(--lr) / var(--zoom)) at var(--lx) var(--ly));
-    transform: scale(var(--zoom));
-    transform-origin: var(--lx) var(--ly);
-    opacity: var(--lo);
-    pointer-events: none;
+    opacity: calc(1 - var(--s));
+    filter: blur(calc(var(--s) * 14px));
+    transform: translateY(calc(var(--s) * -0.4em));
   }
-  .is-lens .lens-ring {
-    display: block;
-    position: absolute;
-    left: var(--lx);
-    top: var(--ly);
-    width: calc(var(--lr) * 2);
-    height: calc(var(--lr) * 2);
-    border: 3px solid var(--ink);
-    border-radius: 50%;
-    background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.55), transparent 42%);
-    box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, 0.6),
-      0 10px 24px rgba(15, 27, 61, 0.16);
-    transform: translate(-50%, -50%);
-    opacity: var(--lo);
-    pointer-events: none;
+  .is-swap .swap-b {
+    opacity: var(--s);
+    filter: blur(calc((1 - var(--s)) * 14px));
+    transform: translateY(calc((1 - var(--s)) * 0.4em));
   }
-  /* The handle, off the lower right of the rim. */
-  .is-lens .lens-ring::after {
-    content: "";
-    position: absolute;
-    left: 86%;
-    top: 86%;
-    width: 0.62em;
-    height: 0.16em;
-    border-radius: 99px;
-    background: var(--ink);
-    transform: rotate(45deg);
-    transform-origin: 0 50%;
+  .is-swap .swap--word {
+    width: var(--w);
+  }
+  .is-swap .ai-after {
+    opacity: var(--after);
+    transform: translateY(calc((1 - var(--after)) * 18px));
   }
   .ai-solve {
     margin: 18px auto 0;
@@ -2293,61 +2276,43 @@ const jsonLd = {
     slide.setAttribute("dur", `${phrase / 31}s`);
   });
 
-  // Magnifying lens over the heading. Scroll progress runs from the heading's
-  // top at 90% of the viewport to its bottom at 35%; over that the lens walks
-  // from word centre to word centre, and each word lights once it is passed.
+  // The pinned sentence swap. Progress runs 0 to 1 over the scroll the stage
+  // stays pinned for; the subject swaps first, then "every" for "your", then
+  // the copy below rises in, and the last stretch holds the finished line.
   (() => {
-    const head = document.querySelector<HTMLElement>("[data-lens]");
-    if (!head || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const pin = document.querySelector<HTMLElement>("[data-swap]");
+    const band = pin?.closest("section");
+    if (!pin || !band || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const words = Array.from(head.querySelectorAll<HTMLElement>(":scope > .w"));
-    head.classList.add("is-lens");
+    const line = pin.querySelector<HTMLElement>(".swap--line")!;
+    const word = pin.querySelector<HTMLElement>(".swap--word")!;
+    const after = pin.querySelector<HTMLElement>(".ai-after")!;
+    band.classList.add("is-swap");
 
-    // Path through every word centre, with a lead-in and lead-out off the
-    // ends so the lens enters and leaves the sentence rather than popping.
-    let pts: { x: number; y: number }[] = [];
-    let at: number[] = [];
-    let total = 1;
+    // The swapped word changes width, so the line's width is eased between
+    // the two rather than jumping when one word gives way to the other.
+    let wa = 0;
+    let wb = 0;
     const measure = () => {
-      const r = parseFloat(getComputedStyle(head).fontSize) * 1.4;
-      head.style.setProperty("--lr", `${r}px`);
-      const c = words.map((w) => ({
-        x: w.offsetLeft + w.offsetWidth / 2,
-        y: w.offsetTop + w.offsetHeight / 2,
-      }));
-      const first = words[0];
-      const last = words[words.length - 1];
-      pts = [
-        { x: first.offsetLeft - r, y: c[0].y },
-        ...c,
-        { x: last.offsetLeft + last.offsetWidth + r, y: c[c.length - 1].y },
-      ];
-      at = [0];
-      for (let i = 1; i < pts.length; i++) {
-        at.push(at[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
-      }
-      total = at[at.length - 1];
+      wa = word.querySelector<HTMLElement>(".swap-a")!.offsetWidth;
+      wb = word.querySelector<HTMLElement>(".swap-b")!.offsetWidth;
+    };
+
+    const ease = (from: number, to: number, p: number) => {
+      const t = Math.min(1, Math.max(0, (p - from) / (to - from)));
+      return t * t * (3 - 2 * t);
     };
 
     let queued = false;
     const update = () => {
       queued = false;
-      const r = head.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const start = vh * 0.9;
-      const end = vh * 0.35 - r.height;
-      const p = Math.min(1, Math.max(0, (start - r.top) / (start - end)));
-
-      const d = p * total;
-      let i = 1;
-      while (i < at.length - 1 && at[i] < d) i++;
-      const t = (d - at[i - 1]) / (at[i] - at[i - 1] || 1);
-      head.style.setProperty("--lx", `${pts[i - 1].x + (pts[i].x - pts[i - 1].x) * t}px`);
-      head.style.setProperty("--ly", `${pts[i - 1].y + (pts[i].y - pts[i - 1].y) * t}px`);
-      head.style.setProperty("--lo", String(Math.min(1, p / 0.06, (1 - p) / 0.06)));
-
-      // pts[k + 1] is word k's centre.
-      words.forEach((w, k) => w.classList.toggle("is-lit", d >= at[k + 1]));
+      const r = pin.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, -r.top / (r.height - window.innerHeight)));
+      const s2 = ease(0.3, 0.55, p);
+      line.style.setProperty("--s", String(ease(0.12, 0.4, p)));
+      word.style.setProperty("--s", String(s2));
+      word.style.setProperty("--w", `${wa + (wb - wa) * s2}px`);
+      after.style.setProperty("--after", String(ease(0.55, 0.75, p)));
     };
     const onScroll = () => {
       if (queued) return;

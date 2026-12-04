@@ -1,9 +1,8 @@
 import gsap from "gsap";
 
 /**
- * How it works, in three acts: the year and module are picked, the ready-made
- * decks for it fill in, then the real practice session appears and one
- * answer lands.
+ * How it works, in three acts: a lecture is dropped in, questions are written
+ * from it, then the real practice session appears and one answer lands.
  *
  * One timeline with a label per act. Each act lights its own caption, so the
  * steps underneath and the animation cannot fall out of step with each other.
@@ -19,34 +18,31 @@ export function buildHowTimeline() {
   const q = (s) => root.querySelector(s);
   const qa = (s) => Array.from(root.querySelectorAll(s));
 
+  const doc = q("[data-doc]");
+  const scan = q("[data-scan]");
+  const source = q("[data-source]");
   const app = q("[data-app]");
-  const crumb = q("[data-crumb]");
-  const years = q('[data-list="years"]');
-  const modules = q('[data-list="modules"]');
-  const yearRows = qa('[data-list="years"] [data-row]');
-  const moduleRows = qa('[data-list="modules"] [data-row]');
-  const pickYear = q('[data-list="years"] [data-pick]');
-  const pickModule = q('[data-list="modules"] [data-pick]');
-  const pickScreen = q('[data-screen="pick"]');
-  const deckScreen = q('[data-screen="decks"]');
+  const zone = q("[data-zone]");
+  const dropScreen = q('[data-screen="drop"]');
+  const makeScreen = q('[data-screen="make"]');
   const ansScreen = q('[data-screen="answer"]');
-  const decks = qa("[data-deck]");
+  const made = qa("[data-made]");
   const countEl = q("[data-count]");
   const opts = qa("[data-opt]");
   const fill = q("[data-fill]");
   const steps = qa("[data-step]");
 
-  if (!app || !pickScreen) return null;
+  if (!doc || !app) return null;
 
-  const total = Number(root.dataset.total) || 0;
   const correct = opts.find((o) => o.dataset.correct);
   const counter = { n: 0 };
 
-  const clearState = () => {
+  const BLUE = "#3562f5";
+
+  const clearOptState = () => {
     opts.forEach((el) => {
       el.classList.remove("is-pending", "is-correct", "is-faded");
     });
-    [pickYear, pickModule].forEach((el) => el?.classList.remove("is-pending"));
   };
 
   /** Light the step the animation is on, and only that one. */
@@ -55,9 +51,10 @@ export function buildHowTimeline() {
   // Reduced motion gets the end state and the last step lit — the section still
   // explains itself, it simply does not move.
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    gsap.set(doc, { autoAlpha: 0 });
     gsap.set([app, ansScreen], { autoAlpha: 1 });
     app.classList.add("is-session");
-    clearState();
+    clearOptState();
     opts.forEach((el) => {
       el.classList.add(el.dataset.correct ? "is-correct" : "is-faded");
     });
@@ -69,90 +66,100 @@ export function buildHowTimeline() {
   const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.12, defaults: { ease: "power2.out" } });
 
   tl.set(app, { autoAlpha: 0, scale: 0.96, y: 10 })
-    .set([pickScreen, deckScreen, ansScreen], { autoAlpha: 0 })
-    .set(years, { xPercent: 0, autoAlpha: 1 })
-    .set(modules, { xPercent: 100, autoAlpha: 0 })
-    .set([...yearRows, ...moduleRows], { autoAlpha: 0, y: 8, scale: 1 })
-    .set(decks, { autoAlpha: 0, scale: 0.9, y: 8 })
+    .set([dropScreen, makeScreen, ansScreen], { autoAlpha: 0 })
+    .set(doc, { autoAlpha: 0, x: -60, y: -40, rotate: -10, scale: 1 })
+    .set(scan, { autoAlpha: 0, top: "-40%" })
+    .set(source, { backgroundColor: "rgba(53,98,245,0)", color: "", fontWeight: 400 })
+    .set(zone, { borderColor: "", scale: 1 })
+    .set(made, { autoAlpha: 0, scale: 0.7, y: 8 })
     .set(opts, { autoAlpha: 0, y: 6 })
     .set(fill, { width: "0%" })
     .set(counter, { n: 0 })
     .call(() => {
       app.classList.remove("is-session");
-      clearState();
-      crumb.textContent = "Your course";
-      countEl.textContent = "0";
+      clearOptState();
     });
 
-  // ── ACT 1 — pick the year, then the module ──────────────────────────
-  tl.addLabel("pick")
-    .call(step(0), null, "pick")
-    .to(app, { autoAlpha: 1, scale: 1, y: 0, duration: 0.5 }, "pick")
-    .to(pickScreen, { autoAlpha: 1, duration: 0.3 }, "pick+=0.2")
-    .to(yearRows, { autoAlpha: 1, y: 0, duration: 0.35, stagger: 0.07 }, "pick+=0.3")
-    .call(() => pickYear?.classList.add("is-pending"), null, "pick+=1.05")
-    .to(pickYear, { scale: 0.97, duration: 0.1 }, "pick+=1.05")
-    .to(pickYear, { scale: 1, duration: 0.3, ease: "back.out(3)" }, "pick+=1.15")
-    // The list slides across to the modules for that year.
-    .call(() => { crumb.textContent = "Year 2"; }, null, "pick+=1.5")
-    .to(years, { xPercent: -100, autoAlpha: 0, duration: 0.4, ease: "power2.inOut" }, "pick+=1.5")
-    .to(modules, { xPercent: 0, autoAlpha: 1, duration: 0.4, ease: "power2.inOut" }, "pick+=1.5")
-    .to(moduleRows, { autoAlpha: 1, y: 0, duration: 0.3, stagger: 0.05 }, "pick+=1.6")
-    .call(() => pickModule?.classList.add("is-pending"), null, "pick+=2.35")
-    .to(pickModule, { scale: 0.97, duration: 0.1 }, "pick+=2.35")
-    .to(pickModule, { scale: 1, duration: 0.3, ease: "back.out(3)" }, "pick+=2.45");
-
-  // ── ACT 2 — the ready-made decks for it ─────────────────────────────
-  tl.addLabel("decks", "pick+=2.85")
-    .call(step(1), null, "decks")
-    .to(pickScreen, { autoAlpha: 0, duration: 0.25 }, "decks")
-    .to(deckScreen, { autoAlpha: 1, duration: 0.3 }, "decks+=0.15")
+  // ── ACT 1 — the lecture goes in ─────────────────────────────────────
+  tl.addLabel("drop")
+    .call(step(0), null, "drop")
+    .to(app, { autoAlpha: 1, scale: 1, y: 0, duration: 0.5 }, "drop")
+    .to(dropScreen, { autoAlpha: 1, duration: 0.35 }, "drop+=0.2")
+    // Arrives from off to one side, overshoots, then settles into the zone.
+    .to(doc, { autoAlpha: 1, duration: 0.3 }, "drop+=0.45")
     .to(
-      decks,
+      doc,
+      { x: 0, y: 0, rotate: -3, duration: 0.85, ease: "back.out(1.3)" },
+      "drop+=0.45",
+    )
+    // The drop zone reacts as it comes over.
+    .to(zone, { borderColor: BLUE, scale: 1.02, duration: 0.3 }, "drop+=0.95")
+    .to(zone, { scale: 1, duration: 0.25 }, "drop+=1.3");
+
+  // Read: the scan runs down and the line the question comes from lights.
+  tl.addLabel("read", "drop+=1.35")
+    .to(scan, { autoAlpha: 1, duration: 0.15 }, "read")
+    .to(scan, { top: "100%", duration: 0.9, ease: "none" }, "read")
+    .to(scan, { autoAlpha: 0, duration: 0.2 }, "read+=0.8")
+    .to(
+      source,
+      { backgroundColor: "rgba(53,98,245,0.14)", color: BLUE, fontWeight: 600, duration: 0.25 },
+      "read+=0.45",
+    );
+
+  // ── ACT 2 — it becomes questions ────────────────────────────────────
+  tl.addLabel("make", "read+=1.05")
+    .call(step(1), null, "make")
+    // The page drops into the app and hands over to the cards.
+    .to(doc, { y: 26, scale: 0.9, autoAlpha: 0, duration: 0.45, ease: "power2.in" }, "make")
+    .to(dropScreen, { autoAlpha: 0, duration: 0.25 }, "make+=0.2")
+    .to(makeScreen, { autoAlpha: 1, duration: 0.3 }, "make+=0.35")
+    .to(
+      made,
       { autoAlpha: 1, scale: 1, y: 0, duration: 0.45, stagger: 0.09, ease: "back.out(2)" },
-      "decks+=0.25",
+      "make+=0.45",
     )
     .to(
       counter,
       {
-        n: total,
-        duration: 0.9,
+        n: 12,
+        duration: 0.85,
         ease: "power1.out",
         onUpdate: () => { countEl.textContent = String(Math.round(counter.n)); },
       },
-      "decks+=0.3",
+      "make+=0.5",
     );
 
   // ── ACT 3 — practice session: select, then confirm ──────────────────
-  tl.addLabel("answer", "decks+=1.9")
+  tl.addLabel("answer", "make+=1.75")
     .call(step(2), null, "answer")
     .call(() => {
       app.classList.add("is-session");
-      opts.forEach((el) => el.classList.remove("is-pending", "is-correct", "is-faded"));
+      clearOptState();
     }, null, "answer")
-    .to(deckScreen, { autoAlpha: 0, duration: 0.25 }, "answer")
+    .to(makeScreen, { autoAlpha: 0, duration: 0.25 }, "answer")
     .to(ansScreen, { autoAlpha: 1, duration: 0.3 }, "answer+=0.2")
     .to(opts, { autoAlpha: 1, y: 0, duration: 0.28, stagger: 0.05 }, "answer+=0.28")
     .to(fill, { width: "15%", duration: 0.45, ease: "power2.out" }, "answer+=0.35")
     // Pending selection (blue), then correct — same states as QuestionCard.
     .call(() => {
       correct?.classList.add("is-pending");
-    }, null, "answer+=1.2")
+    }, null, "answer+=1.0")
     .call(() => {
       opts.forEach((el) => {
         el.classList.remove("is-pending");
         el.classList.add(el.dataset.correct ? "is-correct" : "is-faded");
       });
-    }, null, "answer+=1.75")
-    .to(correct, { scale: 1.03, duration: 0.14 }, "answer+=1.75")
-    .to(correct, { scale: 1, duration: 0.3, ease: "elastic.out(1, 0.5)" }, "answer+=1.89");
+    }, null, "answer+=1.55")
+    .to(correct, { scale: 1.03, duration: 0.14 }, "answer+=1.55")
+    .to(correct, { scale: 1, duration: 0.3, ease: "elastic.out(1, 0.5)" }, "answer+=1.69");
 
-  // Hold on the confirmed answer, then straight back into the loop.
-  tl.addLabel("out", "answer+=2.6")
+  // Brief flash on the confirmed answer, then straight back into the loop.
+  tl.addLabel("out", "answer+=2.05")
     .to(app, { autoAlpha: 0, scale: 0.97, duration: 0.28 }, "out")
     .call(() => {
       app.classList.remove("is-session");
-      clearState();
+      clearOptState();
       steps.forEach((el) => el.classList.remove("is-on"));
     }, null, "out");
 

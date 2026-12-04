@@ -31,7 +31,7 @@ const subjects = [
   "Physiology",
 ];
 
-const marquee = "Don't let the lecture sink. ";
+const marquee = "Made for your course, not every course. ";
 
 const aiHeading = "Big question banks miss the details your course teaches."
   .split(" ")
@@ -283,10 +283,11 @@ const jsonLd = {
           <textPath href="#ribbonline" startOffset="0%">
             {marquee.repeat(6)}
             <animate
+              id="ribbon-slide"
               attributeName="startOffset"
-              from="0%"
-              to="-25%"
-              dur="20s"
+              from="0"
+              to="-918"
+              dur="41s"
               repeatCount="indefinite"
             />
           </textPath>
@@ -2280,6 +2281,17 @@ const jsonLd = {
 
     targets.forEach((el) => io.observe(el));
   })();
+
+  // The ribbon loops seamlessly only if each cycle slides exactly one phrase,
+  // so measure the phrase once the font is in and keep the speed constant.
+  document.fonts?.ready.then(() => {
+    const text = document.querySelector<SVGTextElement>(".ribbon-text");
+    const slide = document.getElementById("ribbon-slide");
+    if (!text || !slide) return;
+    const phrase = text.getComputedTextLength() / 6;
+    slide.setAttribute("to", String(-phrase));
+    slide.setAttribute("dur", `${phrase / 22.3}s`);
+  });
 
   // Magnifying lens over the heading. Scroll progress runs from the heading's
   // top at 90% of the viewport to its bottom at 35%; over that the lens walks

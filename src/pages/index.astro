@@ -1,7 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
 import Footer from "../components/Footer.astro";
-import HowDemo from "../components/HowDemo.astro";
 import Wave from "../components/Wave.astro";
 /* Nine real questions, one per deck, lifted from the question bank so the
    demo shows the actual product rather than a mock-up of it. */
@@ -295,8 +294,8 @@ const jsonLd = {
   <Wave from="var(--blue)" to="var(--panel)" />
 
   <!-- ========================= LIGHT: PROBLEM → SOLUTION (AI) -->
-  <!-- Right after the hero: name the pain, then show the fix with the
-       product loop (lecture in → questions out → answered). -->
+  <!-- Right after the hero: plain claim on the left, editorial text motion on
+       the right to reinforce the point without another product graphic. -->
   <section class="light ai-band" id="ai">
     <div class="wrap">
       <div class="ai-layout">
@@ -314,8 +313,20 @@ const jsonLd = {
           </p>
         </div>
 
-        <div class="ai-demo" data-reveal>
-          <HowDemo tone="light" showSteps={false} />
+        <div class="ai-editorial" data-reveal>
+          <p class="ai-ed-kicker">The mismatch</p>
+          <p class="ai-ed-line ai-ed-line--1">
+            Big question banks teach
+            <span class="ai-ed-mark">medicine in general.</span>
+          </p>
+          <p class="ai-ed-line ai-ed-line--2">
+            Your course tests
+            <span class="ai-ed-mark">specific lecture detail.</span>
+          </p>
+          <p class="ai-ed-line ai-ed-line--3">
+            <span class="ai-ed-old">generic revision</span>
+            <span class="ai-ed-new">course-fit revision</span>
+          </p>
         </div>
       </div>
     </div>
@@ -1770,9 +1781,96 @@ const jsonLd = {
     color: var(--ink-faint);
   }
 
-  .ai-demo {
+  .ai-editorial {
     min-width: 0;
     width: 100%;
+    padding: clamp(18px, 2.6vw, 28px);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: var(--white);
+    box-shadow:
+      0 4px 14px rgba(20, 44, 130, 0.04),
+      0 22px 48px rgba(20, 44, 130, 0.1);
+  }
+  .ai-ed-kicker {
+    margin: 0;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .ai-ed-line {
+    margin: 12px 0 0;
+    font-size: clamp(21px, 2.2vw, 30px);
+    font-weight: 600;
+    letter-spacing: -0.6px;
+    line-height: 1.18;
+    color: var(--ink);
+  }
+  .ai-ed-mark {
+    position: relative;
+    display: inline-block;
+    color: var(--blue);
+  }
+  .ai-ed-mark::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.06em;
+    height: 0.28em;
+    background: rgba(53, 98, 245, 0.18);
+    border-radius: 3px;
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+  .ai-ed-line--3 {
+    margin-top: 18px;
+    font-size: clamp(19px, 2vw, 26px);
+  }
+  .ai-ed-old {
+    color: var(--ink-faint);
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+    text-decoration-color: rgba(15, 27, 61, 0.35);
+  }
+  .ai-ed-new {
+    margin-left: 8px;
+    color: var(--blue);
+    font-weight: 700;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ai-editorial .ai-ed-kicker,
+    .ai-editorial .ai-ed-line {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    .ai-editorial.is-vis .ai-ed-kicker,
+    .ai-editorial.is-vis .ai-ed-line {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity 0.6s ease,
+        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ai-editorial.is-vis .ai-ed-kicker { transition-delay: 0.1s; }
+    .ai-editorial.is-vis .ai-ed-line--1 { transition-delay: 0.25s; }
+    .ai-editorial.is-vis .ai-ed-line--2 { transition-delay: 0.45s; }
+    .ai-editorial.is-vis .ai-ed-line--3 { transition-delay: 0.7s; }
+
+    .ai-editorial.is-vis .ai-ed-line--1 .ai-ed-mark::after,
+    .ai-editorial.is-vis .ai-ed-line--2 .ai-ed-mark::after {
+      animation: markerSweep 0.7s ease-out forwards;
+    }
+    .ai-editorial.is-vis .ai-ed-line--1 .ai-ed-mark::after { animation-delay: 0.95s; }
+    .ai-editorial.is-vis .ai-ed-line--2 .ai-ed-mark::after { animation-delay: 1.2s; }
+  }
+
+  @keyframes markerSweep {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
   }
 
   @media (max-width: 860px) {
@@ -1783,7 +1881,7 @@ const jsonLd = {
     .ai-solve {
       max-width: none;
     }
-    .ai-demo {
+    .ai-editorial {
       max-width: 440px;
       margin-inline: auto;
     }

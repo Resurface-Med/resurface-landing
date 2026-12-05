@@ -400,17 +400,17 @@ const jsonLd = {
 
   <!-- ============================================= BLUE: WHY IT WORKS -->
   <section class="why" id="why">
-    <div class="wrap">
-      <div class="why-copy" data-reveal>
+    <div class="wrap why-split">
+      <div class="why-head" data-reveal>
         <p class="why-kicker">How Resurface picks your questions</p>
         <h2 class="why-heading section-h">It keeps asking what you keep getting wrong.</h2>
-        <p class="why-lead">
-          Resurface's algorithm tracks every answer you give and models how well
-          you know each question. It predicts when you're about to forget one
-          and shows it to you again just in time: sooner if you got it wrong,
-          later each time you get it right.
-        </p>
       </div>
+      <p class="why-lead" data-reveal>
+        Resurface's algorithm tracks every answer you give and models how well
+        you know each question. It predicts when you're about to forget one and
+        shows it to you again just in time: sooner if you got it wrong, later
+        each time you get it right.
+      </p>
     </div>
   </section>
 
@@ -1175,11 +1175,12 @@ const jsonLd = {
     pointer-events: none;
   }
 
-  .why-copy {
+  .why-split {
     position: relative;
-    max-width: 680px;
-    margin-inline: auto;
-    text-align: center;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 80px);
+    align-items: center;
   }
   .why-kicker {
     margin: 0 0 14px;
@@ -1188,23 +1189,50 @@ const jsonLd = {
     color: rgba(255, 255, 255, 0.7);
   }
   .why-heading {
-    margin: 0 auto 16px;
-    max-width: 15em;
+    margin: 0;
+    max-width: 13em;
+    text-wrap: balance;
     color: #fff;
   }
   .why-lead {
-    margin: 0 auto;
+    margin: 0;
     max-width: 30em;
-    text-wrap: balance;
+    text-wrap: pretty;
     font-size: clamp(16px, 1.55vw, 18.5px);
     font-weight: 500;
     letter-spacing: -0.2px;
-    line-height: 1.45;
+    line-height: 1.5;
     color: #fff;
+  }
+
+  /* The headline slides in from the left; the paragraph follows from the
+     right a beat later. */
+  .why-head[data-reveal] {
+    transform: translateX(-72px);
+    transition-duration: 0.9s;
+  }
+  .why-lead[data-reveal] {
+    transform: translateX(32px);
+    transition-delay: 0.3s;
+  }
+  .why-split > .is-vis[data-reveal] {
+    transform: none;
+  }
+
+  @media (max-width: 860px) {
+    .why-split {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
   }
   @media (max-width: 560px) {
     .why {
       padding: 36px 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .why-split > [data-reveal] {
+      transform: none;
     }
   }
 

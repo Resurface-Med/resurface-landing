@@ -325,17 +325,33 @@ const jsonLd = {
                 {" "}course.
               </span>
             </h2>
-            <div class="ai-after">
-              <p class="ai-solve">
-                Big banks skip the details your course teaches. Resurface's
-                ready-made questions follow your university's lectures, so you
-                revise what your course actually covers.
-              </p>
-              <p class="ai-extra">
-                Got extra slides? Upload them and Resurface writes questions from
-                those too.
-              </p>
-            </div>
+            <ul class="ai-after">
+              <li style="--i: 0">
+                <svg class="ai-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z" />
+                  <path d="M12 6.5v13" />
+                </svg>
+                <strong>Follows your lectures</strong>
+                <span>Questions written from your university's teaching.</span>
+              </li>
+              <li style="--i: 1">
+                <svg class="ai-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="8.5" />
+                  <circle cx="12" cy="12" r="4.5" />
+                  <circle cx="12" cy="12" r="0.6" />
+                </svg>
+                <strong>Covers what big banks skip</strong>
+                <span>The details your course teaches, not a generic syllabus.</span>
+              </li>
+              <li style="--i: 2">
+                <svg class="ai-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 15V4.5M7.5 9 12 4.5 16.5 9" />
+                  <path d="M4.5 14.5v3.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-3.5" />
+                </svg>
+                <strong>Add your own slides</strong>
+                <span>Upload extra lectures and get questions from those too.</span>
+              </li>
+            </ul>
           </div>
         </div>
       </div>
@@ -1840,25 +1856,80 @@ const jsonLd = {
   .is-swap .swap--word {
     width: var(--w);
   }
-  .is-swap .ai-after {
-    opacity: var(--after);
-    transform: translateY(calc((1 - var(--after)) * 18px));
+  /* The three points arrive one after another inside the same scroll span. */
+  .is-swap .ai-after li {
+    --t: clamp(0, calc(var(--after) * 1.8 - var(--i) * 0.4), 1);
+    opacity: var(--t);
+    filter: blur(calc((1 - var(--t)) * 8px));
+    transform: translateY(calc((1 - var(--t)) * 28px));
   }
-  .ai-solve {
-    margin: 18px auto 0;
-    max-width: 28em;
-    font-size: clamp(17px, 1.7vw, 21px);
+  .ai-after {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(20px, 3vw, 40px);
+    margin: clamp(28px, 5vh, 48px) auto 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 1000px) {
+    .ai-after {
+      margin-inline: -90px;
+    }
+  }
+  .ai-after li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .ai-icon {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 8px;
+    padding: 10px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--blue) 10%, transparent);
+    fill: none;
+    stroke: var(--blue);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ai-after strong {
+    font-size: clamp(16px, 1.5vw, 18px);
     font-weight: 600;
-    letter-spacing: -0.4px;
-    line-height: 1.4;
-    color: var(--blue);
+    letter-spacing: -0.3px;
+    color: var(--ink);
   }
-  .ai-extra {
-    margin: 18px auto 0;
-    max-width: 28em;
-    font-size: 14px;
+  .ai-after span {
+    max-width: 17em;
+    font-size: 14.5px;
     line-height: 1.45;
-    color: var(--ink-faint);
+    color: var(--ink-soft);
+    text-wrap: balance;
+  }
+  @media (max-width: 640px) {
+    .ai-after {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+      max-width: 22em;
+    }
+    .ai-after li {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      column-gap: 14px;
+      row-gap: 2px;
+      align-items: start;
+      text-align: left;
+    }
+    .ai-icon {
+      grid-row: span 2;
+      margin: 0;
+    }
+    .ai-after span {
+      max-width: none;
+      text-wrap: pretty;
+    }
   }
 
   /* A band, not an edge. Two waves with nothing between them pinch into a

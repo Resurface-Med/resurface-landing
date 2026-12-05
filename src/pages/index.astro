@@ -143,7 +143,7 @@ const jsonLd = {
         filter: none !important;
       }
       .books-float { opacity: 1 !important; transform: none !important; }
-      .rise > span, .fade-up, .why-kicker, .slide, .why-points li, .why-icon, .subj-pick, .qcard, .opts li,
+      .rise > span, .fade-up, .why-kicker, .slide, .why-points li, .subj-pick, .qcard, .opts li,
       .closer h2, .closer-cta, .closer-note, .col-letters > span {
         opacity: 1 !important; transform: none !important; filter: none !important;
         -webkit-mask: none !important; mask: none !important;
@@ -330,27 +330,14 @@ const jsonLd = {
             </h2>
             <ul class="ai-after">
               <li style="--i: 0">
-                <svg class="ai-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z" />
-                  <path d="M12 6.5v13" />
-                </svg>
                 <strong>Follows your lectures</strong>
                 <span>Questions written from your university's teaching.</span>
               </li>
               <li style="--i: 1">
-                <svg class="ai-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="12" cy="12" r="8.5" />
-                  <circle cx="12" cy="12" r="4.5" />
-                  <circle cx="12" cy="12" r="0.6" />
-                </svg>
                 <strong>Covers what big banks skip</strong>
                 <span>Right down to the small details your lecturers mention.</span>
               </li>
               <li style="--i: 2">
-                <svg class="ai-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 15V4.5M7.5 9 12 4.5 16.5 9" />
-                  <path d="M4.5 14.5v3.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-3.5" />
-                </svg>
                 <strong>Add your own slides</strong>
                 <span>Upload extra lectures and get questions from those too.</span>
               </li>
@@ -445,25 +432,14 @@ const jsonLd = {
       </div>
       <ul class="why-points">
         <li style="--i: 0">
-          <svg class="why-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3.5 12h3.5l2.5-6 5 12 2.5-6h3.5" />
-          </svg>
           <strong>Tracks every answer</strong>
           <span>It builds a picture of how well you know each question.</span>
         </li>
         <li style="--i: 1">
-          <svg class="why-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="13" r="7.5" />
-            <path d="M12 9.5V13l2.5 2M9.5 3.5h5" />
-          </svg>
           <strong>Predicts when you'll forget</strong>
           <span>Then asks you again just before you do.</span>
         </li>
         <li style="--i: 2">
-          <svg class="why-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M19.5 12a7.5 7.5 0 0 1-13 5.1M4.5 12a7.5 7.5 0 0 1 13-5.1" />
-            <path d="M17.5 3.5v3.4h-3.4M6.5 20.5v-3.4h3.4" />
-          </svg>
           <strong>Adjusts as you go</strong>
           <span>Get one wrong and you'll see it sooner. Get it right and the gap grows.</span>
         </li>
@@ -1189,10 +1165,11 @@ const jsonLd = {
       filter 0.9s ease;
     transition-delay: calc(var(--i) * 160ms + 650ms);
   }
-  .why-icon {
-    transform: scale(0.4) rotate(-20deg);
-    transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
-    transition-delay: calc(var(--i) * 160ms + 850ms);
+  .why-points li::before {
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 1.1s cubic-bezier(0.65, 0, 0.35, 1);
+    transition-delay: calc(var(--i) * 160ms + 750ms);
   }
   .is-vis .why-kicker,
   .is-vis .slide,
@@ -1201,7 +1178,7 @@ const jsonLd = {
     transform: none;
     filter: none;
   }
-  .is-vis .why-icon {
+  .is-vis .why-points li::before {
     transform: none;
   }
 
@@ -1478,34 +1455,27 @@ const jsonLd = {
   }
   .why-points {
     display: grid;
-    gap: clamp(18px, 2.6vh, 26px);
+    gap: clamp(18px, 2.6vh, 24px);
     margin: 0;
     padding: 0;
-    max-width: 27em;
+    max-width: 26em;
     list-style: none;
   }
   .why-points li {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    column-gap: 16px;
-    row-gap: 3px;
-    align-items: start;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: clamp(16px, 2.4vh, 22px);
   }
-  .why-icon {
-    grid-row: span 2;
-    width: 44px;
-    height: 44px;
-    padding: 10px;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.14);
-    fill: none;
-    stroke: #fff;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  .why-points li::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.28);
   }
   .why-points strong {
-    padding-top: 1px;
     font-size: clamp(16px, 1.5vw, 18px);
     font-weight: 600;
     letter-spacing: -0.3px;
@@ -1941,19 +1911,8 @@ const jsonLd = {
     flex-direction: column;
     align-items: center;
     gap: 6px;
-  }
-  .ai-icon {
-    width: 44px;
-    height: 44px;
-    margin-bottom: 8px;
-    padding: 10px;
-    border-radius: 14px;
-    background: color-mix(in srgb, var(--blue) 10%, transparent);
-    fill: none;
-    stroke: var(--blue);
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    padding-top: 20px;
+    border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
   }
   .ai-after strong {
     font-size: clamp(16px, 1.5vw, 18px);
@@ -1975,16 +1934,7 @@ const jsonLd = {
       max-width: 22em;
     }
     .ai-after li {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      column-gap: 14px;
-      row-gap: 2px;
-      align-items: start;
-      text-align: left;
-    }
-    .ai-icon {
-      grid-row: span 2;
-      margin: 0;
+      padding-top: 16px;
     }
     .ai-after span {
       max-width: none;

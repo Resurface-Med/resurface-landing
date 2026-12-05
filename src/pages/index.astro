@@ -206,7 +206,10 @@ const jsonLd = {
               style="background:#8b5cf6">M</i><i style="background:#0bb5d8">J</i><i
               style="background:#10b981">R</i></span
           >
-          <span>Trusted by <b>300+</b> medical students</span>
+          <span class="trust-lines">
+            <span>Trusted by <b>300+</b> medical students</span>
+            <span><b>100,000+</b> questions answered</span>
+          </span>
         </p>
         <h1>
           I want to study<br />
@@ -802,6 +805,12 @@ const jsonLd = {
   }
   .trust-faces {
     display: inline-flex;
+  }
+  .trust-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    line-height: 1.3;
   }
   .trust-faces i {
     width: 30px;

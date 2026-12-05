@@ -781,9 +781,10 @@ const jsonLd = {
   .trust {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 22px;
-    font-size: 15px;
+    gap: 16px;
+    margin-bottom: 28px;
+    font-size: 18px;
+    white-space: nowrap;
     color: var(--on-blue-soft);
   }
   .trust b {
@@ -800,15 +801,15 @@ const jsonLd = {
     line-height: 1.3;
   }
   .trust-faces i {
-    width: 30px;
-    height: 30px;
-    margin-left: -9px;
-    border: 2px solid var(--blue);
+    width: 42px;
+    height: 42px;
+    margin-left: -12px;
+    border: 2.5px solid var(--blue);
     border-radius: 50%;
     display: grid;
     place-items: center;
     font-style: normal;
-    font-size: 12px;
+    font-size: 15px;
     font-weight: 600;
     color: #fff;
   }
@@ -817,14 +818,16 @@ const jsonLd = {
   }
   @media (max-width: 640px) {
     .trust {
+      flex-direction: column;
+      align-items: flex-start;
       gap: 10px;
-      font-size: 13.5px;
-      white-space: nowrap;
+      font-size: 16px;
     }
     .trust-faces i {
-      width: 26px;
-      height: 26px;
-      font-size: 11px;
+      width: 36px;
+      height: 36px;
+      margin-left: -10px;
+      font-size: 13px;
     }
   }
 

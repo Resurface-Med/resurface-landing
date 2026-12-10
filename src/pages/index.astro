@@ -2961,44 +2961,75 @@ const jsonLd = {
 </script>
 
 <script>
-  // Reviews heading: "300+" counts up from 0 once the heading is in view,
-  // starting as its word rises in. The real "300+" stays in place but
-  // invisible, so the heading keeps its final width whatever font has
-  // loaded; the count sits over it. With reduced motion it just says 300+.
+  // Reviews heading: "300+" counts up from 0 once the heading is in view.
+  // The number's box grows smoothly with the digits, so the words either
+  // side glide apart as it counts, and the "+" widens and fades in at the
+  // end as part of the same motion (2026-12-10: a fixed gap with the "+"
+  // popping in looked janky). With reduced motion it just says 300+.
+  // Styles are inline: these spans are made here, after render, so the
+  // page's scoped CSS doesn't reach them.
   (() => {
     const n = document.querySelector<HTMLElement>(".reviews-n");
     if (!n || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const to = Number(n.dataset.to) || 0;
     const final = n.textContent ?? "";
+    const plusText = final.replace(/^[\d,]+/, "");
     n.setAttribute("aria-label", final);
     n.textContent = "";
-    const space = document.createElement("span");
-    space.className = "reviews-n__space";
-    space.textContent = final;
-    const live = document.createElement("span");
-    live.className = "reviews-n__live";
-    live.textContent = "0";
-    space.setAttribute("aria-hidden", "true");
-    live.setAttribute("aria-hidden", "true");
-    // Styled here: these are added after render, so the page's scoped CSS
-    // doesn't reach them.
-    n.style.position = "relative";
-    space.style.visibility = "hidden";
-    live.style.cssText = "position:absolute;inset:0;text-align:center";
-    n.append(space, live);
+    n.style.cssText += ";position:relative;white-space:nowrap";
 
+    const digits = document.createElement("span");
+    const plus = document.createElement("span");
+    const probe = document.createElement("span");
+    digits.style.cssText = "display:inline-block;text-align:center;white-space:nowrap";
+    plus.style.cssText = "display:inline-block;overflow:hidden;white-space:nowrap;width:0;opacity:0;vertical-align:bottom";
+    probe.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;left:0;top:0";
+    [digits, plus, probe].forEach((el) => el.setAttribute("aria-hidden", "true"));
+    plus.textContent = plusText;
+    n.append(digits, plus, probe);
+
+    const widthOf = (text: string) => {
+      probe.textContent = text;
+      return probe.getBoundingClientRect().width;
+    };
+    // One loop drives everything: the count, the number's width easing
+    // towards the width of whatever it shows, and the "+" opening up last.
+    let value = 0, wDigits = widthOf("0"), wPlus = 0, plusOn = false;
+    const plusW = () => widthOf(plusText);
+    const paint = () => {
+      digits.textContent = String(value);
+      digits.style.width = `${wDigits.toFixed(2)}px`;
+      plus.style.width = `${wPlus.toFixed(2)}px`;
+      plus.style.opacity = String(Math.min(1, wPlus / Math.max(plusW(), 1)));
+    };
+    paint();
+    document.fonts?.ready.then(() => { wDigits = widthOf(String(value)); paint(); });
+
+    const run = () => {
+      const start = performance.now();
+      let last = start;
+      const timer = setInterval(() => {
+        const now = performance.now();
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        const p = Math.min(1, (now - start) / 1600);
+        value = Math.round((1 - Math.pow(1 - p, 3)) * to);
+        if (p >= 1) plusOn = true;
+        // Smooth follow: the number's box keeps up closely so digits never
+        // crowd the next word; the "+" opens more slowly, as the finish.
+        wDigits += (widthOf(String(value)) - wDigits) * (1 - Math.exp(-dt * 24));
+        wPlus += ((plusOn ? plusW() : 0) - wPlus) * (1 - Math.exp(-dt * 12));
+        paint();
+        if (plusOn && Math.abs(plusW() - wPlus) < 0.3) {
+          wPlus = plusW(); paint();
+          clearInterval(timer);
+        }
+      }, 16);
+    };
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
-      setTimeout(() => {
-        const start = performance.now();
-        const timer = setInterval(() => {
-          const p = Math.min(1, (performance.now() - start) / 1400);
-          const eased = 1 - Math.pow(1 - p, 3);
-          live.textContent = p < 1 ? String(Math.round(eased * to)) : final;
-          if (p >= 1) clearInterval(timer);
-        }, 30);
-      }, 250);
+      setTimeout(run, 250);
     }, { threshold: 0.6 });
     io.observe(n.closest("h2") ?? n);
   })();

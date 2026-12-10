@@ -381,6 +381,11 @@ const jsonLd = {
           <ul class="reviews-track">
             {reviewList.map((r, i) => (
               <li class="review">
+                <div class="review-stars" role="img" aria-label="5 out of 5 stars">
+                  {[0, 1, 2, 3, 4].map(() => (
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.6l2.47 5.3 5.8.68-4.28 3.97 1.14 5.73L10 14.4l-5.13 2.88 1.14-5.73L1.73 7.58l5.8-.68z" /></svg>
+                  ))}
+                </div>
                 <blockquote>{r.quote}</blockquote>
                 <p class="review-by">
                   <i style={`background: ${faceColours[i % faceColours.length]}`} aria-hidden="true">
@@ -2133,6 +2138,16 @@ const jsonLd = {
     border-radius: 20px;
     background: #fff;
     box-shadow: 0 2px 4px rgba(15, 27, 61, 0.06), 0 18px 40px -16px rgba(15, 27, 61, 0.35);
+  }
+  .review-stars {
+    display: flex;
+    gap: 3px;
+    margin-bottom: -6px;
+  }
+  .review-stars svg {
+    width: 17px;
+    height: 17px;
+    fill: #f5b82e;
   }
   .review blockquote {
     margin: 0;

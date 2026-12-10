@@ -2054,16 +2054,20 @@ const jsonLd = {
   .reviews-h {
     margin: 0 0 clamp(24px, 4vh, 40px);
     text-align: center;
-    color: #fff;
+    /* The words sit a little dimmer so "300+", in full white, is the
+       brightest thing in the heading (2026-12-10: light blue and other
+       colours on the number were rejected). */
+    color: rgba(255, 255, 255, 0.72);
   }
-  /* "300+": larger, counting up from 0 as the heading rises in
-     (2026-12-10). White like the rest; the light blue was dropped. */
+  /* "300+": larger and full white, counting up from 0 as the heading
+     rises in (2026-12-10). */
   .rise.rise--n {
     vertical-align: baseline;
   }
   .reviews-n {
     font-size: 1.45em;
     line-height: 0.9;
+    color: #fff;
     font-variant-numeric: tabular-nums;
     text-align: center;
   }

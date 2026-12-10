@@ -2900,8 +2900,10 @@ const jsonLd = {
     measure();
     addEventListener("resize", measure);
 
-    // Runs from the start; the observer only pauses it while off screen.
-    let target = SPEED, speed = SPEED, t = 0, last = performance.now(), on = true;
+    // The first review in reviews.json starts in the middle, and the strip
+    // only moves while it is on screen, so that review is the first one a
+    // visitor sees when they scroll down to it.
+    let target = SPEED, speed = SPEED, t = 0, last = performance.now(), on = false;
     const slow = () => (target = SLOW);
     const fast = () => (target = SPEED);
     box.addEventListener("pointerenter", slow);
@@ -2913,13 +2915,7 @@ const jsonLd = {
       last = performance.now();
     }).observe(box);
 
-    const frame = (now: number) => {
-      requestAnimationFrame(frame);
-      if (!on) return;
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      speed += (target - speed) * Math.min(1, dt * 3);   // ease between speeds
-      t += speed * dt;
+    const place = () => {
       const mid = W / 2;
       const rise = W < 640 ? 40 : 70;
       cards.forEach((c, i) => {
@@ -2927,6 +2923,19 @@ const jsonLd = {
         const d = Math.max(-1.6, Math.min(1.6, (x - mid) / Math.max(mid, 1)));
         c.style.transform = `translate3d(${x.toFixed(1)}px, ${(d * d * rise + 20).toFixed(1)}px, 0) rotate(${(d * 9).toFixed(2)}deg)`;
       });
+    };
+    t = -(W / 2 + GAP);        // card 0 centred
+    place();
+    addEventListener("resize", place);
+
+    const frame = (now: number) => {
+      requestAnimationFrame(frame);
+      if (!on) return;
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      speed += (target - speed) * Math.min(1, dt * 3);   // ease between speeds
+      t += speed * dt;
+      place();
     };
     requestAnimationFrame(frame);
   })();

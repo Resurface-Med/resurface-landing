@@ -362,7 +362,14 @@ const jsonLd = {
         <div class="wrap" data-anim>
           <h2 id="reviews-h" class="reviews-h section-h">
             {words("What our 300+ students say.").map((w, i) => (
-              <>{i > 0 && " "}<span class="rise"><span style={`--i: ${i}`}>{w}</span></span></>
+              <>
+                {i > 0 && " "}
+                {w === "300+" ? (
+                  <span class="rise rise--n"><span class="reviews-n" style={`--i: ${i}`} data-to="300">{w}</span></span>
+                ) : (
+                  <span class="rise"><span style={`--i: ${i}`}>{w}</span></span>
+                )}
+              </>
             ))}
           </h2>
         </div>
@@ -2049,6 +2056,18 @@ const jsonLd = {
     text-align: center;
     color: #fff;
   }
+  /* "300+": larger and in the light blue, counting up from 0 as the
+     heading rises in (2026-12-10, option B of three). */
+  .rise.rise--n {
+    vertical-align: baseline;
+  }
+  .reviews-n {
+    font-size: 1.45em;
+    line-height: 0.9;
+    color: var(--peri);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
   /* Without the arc script (JS off, or reduced motion): a plain row that
      scrolls sideways, one card at a time. */
   .reviews-arc {
@@ -2940,4 +2959,49 @@ const jsonLd = {
     requestAnimationFrame(frame);
   })();
 </script>
+
+<script>
+  // Reviews heading: "300+" counts up from 0 once the heading is in view,
+  // starting as its word rises in. The real "300+" stays in place but
+  // invisible, so the heading keeps its final width whatever font has
+  // loaded; the count sits over it. With reduced motion it just says 300+.
+  (() => {
+    const n = document.querySelector<HTMLElement>(".reviews-n");
+    if (!n || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const to = Number(n.dataset.to) || 0;
+    const final = n.textContent ?? "";
+    n.setAttribute("aria-label", final);
+    n.textContent = "";
+    const space = document.createElement("span");
+    space.className = "reviews-n__space";
+    space.textContent = final;
+    const live = document.createElement("span");
+    live.className = "reviews-n__live";
+    live.textContent = "0";
+    space.setAttribute("aria-hidden", "true");
+    live.setAttribute("aria-hidden", "true");
+    // Styled here: these are added after render, so the page's scoped CSS
+    // doesn't reach them.
+    n.style.position = "relative";
+    space.style.visibility = "hidden";
+    live.style.cssText = "position:absolute;inset:0;text-align:center";
+    n.append(space, live);
+
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      setTimeout(() => {
+        const start = performance.now();
+        const timer = setInterval(() => {
+          const p = Math.min(1, (performance.now() - start) / 1400);
+          const eased = 1 - Math.pow(1 - p, 3);
+          live.textContent = p < 1 ? String(Math.round(eased * to)) : final;
+          if (p >= 1) clearInterval(timer);
+        }, 30);
+      }, 250);
+    }, { threshold: 0.6 });
+    io.observe(n.closest("h2") ?? n);
+  })();
+</script>
+
 

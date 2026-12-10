@@ -366,27 +366,27 @@ const jsonLd = {
             ))}
           </h2>
         </div>
-        <!-- The list is rendered twice so the strip can loop without a seam;
-             the copy is hidden from assistive tech. -->
-        <div class="reviews-strip" data-reveal style={`--n: ${reviewList.length}`}>
-          {[0, 1].map((copy) => (
-            <ul class="reviews-track" aria-hidden={copy === 1 ? "true" : undefined}>
-              {reviewList.map((r, i) => (
-                <li class="review">
-                  <blockquote>{r.quote}</blockquote>
-                  <p class="review-by">
-                    <i style={`background: ${faceColours[i % faceColours.length]}`} aria-hidden="true">
-                      {r.name.trim()[0]}
-                    </i>
-                    <span>
-                      <b>{r.name}</b>
-                      {r.year && <span>{r.year}</span>}
-                    </span>
-                  </p>
-                </li>
-              ))}
-            </ul>
-          ))}
+        <!-- One list. With JS on, the arc script lays the cards out on a
+             gentle curve and drifts them (copies it adds are aria-hidden);
+             without it, or with reduced motion, this is a plain row that
+             scrolls sideways. -->
+        <div class="reviews-arc" data-reveal>
+          <ul class="reviews-track">
+            {reviewList.map((r, i) => (
+              <li class="review">
+                <blockquote>{r.quote}</blockquote>
+                <p class="review-by">
+                  <i style={`background: ${faceColours[i % faceColours.length]}`} aria-hidden="true">
+                    {r.name.trim()[0]}
+                  </i>
+                  <span>
+                    <b>{r.name}</b>
+                    {r.year && <span>{r.year}</span>}
+                  </span>
+                </p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     ) : (
@@ -2049,30 +2049,49 @@ const jsonLd = {
     text-align: center;
     color: #fff;
   }
-  /* Drifts left on a loop, a few seconds per card, and stops while the
-     pointer or focus is on it so a quote can be read. */
-  .reviews-strip {
-    display: flex;
+  /* Without the arc script (JS off, or reduced motion): a plain row that
+     scrolls sideways, one card at a time. */
+  .reviews-arc {
     overflow: hidden;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   }
   .reviews-track {
-    flex: none;
     display: flex;
     gap: 18px;
     margin: 0;
-    padding: 6px 9px 32px;
+    padding: 6px max(16px, calc((100% - 1180px) / 2)) 32px;
     list-style: none;
-    animation: reviews-drift calc(var(--n) * 7s) linear infinite;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
   }
-  .reviews-strip:hover .reviews-track,
-  .reviews-strip:focus-within .reviews-track {
-    animation-play-state: paused;
+  .reviews-track .review {
+    flex: none;
+    scroll-snap-align: center;
   }
-  @keyframes reviews-drift {
-    to {
-      transform: translateX(-100%);
+  /* The arc (2026-12-10, Rafil's pick): cards ride a gentle curve, rising to
+     the middle and tilting with it, drifting left. Hover eases it into slow
+     motion instead of stopping it. Positions are set by the script. */
+  .reviews-arc.is-arc {
+    position: relative;
+    height: 360px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  }
+  .reviews-arc.is-arc .reviews-track {
+    position: absolute;
+    inset: 0;
+    display: block;
+    padding: 0;
+    overflow: visible;
+  }
+  .reviews-arc.is-arc .review {
+    position: absolute;
+    left: 0;
+    top: 28px;
+    will-change: transform;
+  }
+  @media (max-width: 640px) {
+    .reviews-arc.is-arc {
+      height: 330px;
     }
   }
   .review {
@@ -2124,23 +2143,6 @@ const jsonLd = {
   .review-by span span {
     font-size: 13px;
     color: var(--ink-soft);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .reviews-strip {
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      -webkit-mask-image: none;
-      mask-image: none;
-    }
-    .reviews-track {
-      animation: none;
-    }
-    .reviews-track[aria-hidden] {
-      display: none;
-    }
-    .review {
-      scroll-snap-align: center;
-    }
   }
 
   /* --------------------------------------------------------------- CLOSER */
@@ -2859,3 +2861,74 @@ const jsonLd = {
   }
 
 </script>
+
+<script>
+  // Reviews arc (2026-12-10). The cards drift left along a gentle curve,
+  // rising to the middle and tilting with it. Hovering or focusing the strip
+  // eases it into slow motion rather than stopping it. With reduced motion
+  // nothing here runs and the list stays a plain scrollable row.
+  (() => {
+    const box = document.querySelector<HTMLElement>(".reviews-arc");
+    if (!box || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const track = box.querySelector<HTMLElement>(".reviews-track");
+    if (!track) return;
+    const originals = Array.from(track.children) as HTMLElement[];
+    if (!originals.length) return;
+    box.classList.add("is-arc");
+
+    const SPEED = 32;          // px a second
+    const SLOW = 6;            // slow motion while hovered
+    let cards = originals.slice();
+    let W = 0, GAP = 0, L = 0;
+
+    // Enough copies that the loop is always wider than the screen, so there
+    // is never a gap; the copies are hidden from screen readers.
+    const measure = () => {
+      W = box.clientWidth;
+      GAP = originals[0].offsetWidth + 24;
+      let k = 0;
+      while (cards.length * GAP < W + GAP * 3) {
+        const copy = originals[k % originals.length].cloneNode(true) as HTMLElement;
+        copy.setAttribute("aria-hidden", "true");
+        track.appendChild(copy);
+        cards.push(copy);
+        k++;
+      }
+      L = cards.length * GAP;
+      cards.forEach((c) => (c.style.marginLeft = `${-c.offsetWidth / 2}px`));
+    };
+    measure();
+    addEventListener("resize", measure);
+
+    // Runs from the start; the observer only pauses it while off screen.
+    let target = SPEED, speed = SPEED, t = 0, last = performance.now(), on = true;
+    const slow = () => (target = SLOW);
+    const fast = () => (target = SPEED);
+    box.addEventListener("pointerenter", slow);
+    box.addEventListener("pointerleave", fast);
+    box.addEventListener("focusin", slow);
+    box.addEventListener("focusout", fast);
+    new IntersectionObserver(([e]) => {
+      on = e.isIntersecting;
+      last = performance.now();
+    }).observe(box);
+
+    const frame = (now: number) => {
+      requestAnimationFrame(frame);
+      if (!on) return;
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      speed += (target - speed) * Math.min(1, dt * 3);   // ease between speeds
+      t += speed * dt;
+      const mid = W / 2;
+      const rise = W < 640 ? 40 : 70;
+      cards.forEach((c, i) => {
+        const x = (((i * GAP - t) % L) + L) % L - GAP;
+        const d = Math.max(-1.6, Math.min(1.6, (x - mid) / Math.max(mid, 1)));
+        c.style.transform = `translate3d(${x.toFixed(1)}px, ${(d * d * rise + 20).toFixed(1)}px, 0) rotate(${(d * 9).toFixed(2)}deg)`;
+      });
+    };
+    requestAnimationFrame(frame);
+  })();
+</script>
+

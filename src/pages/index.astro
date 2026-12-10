@@ -2087,8 +2087,8 @@ const jsonLd = {
     scroll-snap-align: center;
   }
   /* The arc (2026-12-10, Rafil's pick): cards ride a gentle curve, rising to
-     the middle and tilting with it, drifting left. Hover eases it into slow
-     motion instead of stopping it. Positions are set by the script. */
+     the middle and tilting with it, drifting left at a steady speed.
+     Positions are set by the script. */
   .reviews-arc.is-arc {
     position: relative;
     height: 360px;
@@ -2883,8 +2883,8 @@ const jsonLd = {
 
 <script>
   // Reviews arc (2026-12-10). The cards drift left along a gentle curve,
-  // rising to the middle and tilting with it. Hovering or focusing the strip
-  // eases it into slow motion rather than stopping it. With reduced motion
+  // rising to the middle and tilting with it, at one steady speed (a hover
+  // slow-down was tried and dropped, 2026-12-10). With reduced motion
   // nothing here runs and the list stays a plain scrollable row.
   (() => {
     const box = document.querySelector<HTMLElement>(".reviews-arc");
@@ -2896,7 +2896,6 @@ const jsonLd = {
     box.classList.add("is-arc");
 
     const SPEED = 32;          // px a second
-    const SLOW = 6;            // slow motion while hovered
     let cards = originals.slice();
     let W = 0, GAP = 0, L = 0;
 
@@ -2922,13 +2921,7 @@ const jsonLd = {
     // The first review in reviews.json starts in the middle, and the strip
     // only moves while it is on screen, so that review is the first one a
     // visitor sees when they scroll down to it.
-    let target = SPEED, speed = SPEED, t = 0, last = performance.now(), on = false;
-    const slow = () => (target = SLOW);
-    const fast = () => (target = SPEED);
-    box.addEventListener("pointerenter", slow);
-    box.addEventListener("pointerleave", fast);
-    box.addEventListener("focusin", slow);
-    box.addEventListener("focusout", fast);
+    let t = 0, last = performance.now(), on = false;
     new IntersectionObserver(([e]) => {
       on = e.isIntersecting;
       last = performance.now();
@@ -2952,8 +2945,7 @@ const jsonLd = {
       if (!on) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      speed += (target - speed) * Math.min(1, dt * 3);   // ease between speeds
-      t += speed * dt;
+      t += SPEED * dt;
       place();
     };
     requestAnimationFrame(frame);

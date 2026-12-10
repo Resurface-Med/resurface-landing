@@ -2094,9 +2094,16 @@ const jsonLd = {
      Positions are set by the script. */
   .reviews-arc.is-arc {
     position: relative;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
     height: 360px;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
     mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  }
+  .reviews-arc.is-dragging {
+    cursor: grabbing;
   }
   .reviews-arc.is-arc .reviews-track {
     position: absolute;
@@ -2925,6 +2932,40 @@ const jsonLd = {
     // only moves while it is on screen, so that review is the first one a
     // visitor sees when they scroll down to it.
     let t = 0, last = performance.now(), on = false;
+
+    // Grab and scrub (2026-12-10): drag left or right to move the arc by
+    // hand; letting go keeps the flick's speed and eases back to the drift.
+    // touch-action: pan-y (CSS) keeps vertical page scrolling on phones.
+    let v = SPEED, dragging = false, lastX = 0, lastMove = 0, flick = 0;
+    box.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      dragging = true;
+      lastX = e.clientX;
+      lastMove = performance.now();
+      flick = 0;
+      try { box.setPointerCapture(e.pointerId); } catch { /* not every pointer can be captured */ }
+      box.classList.add("is-dragging");
+    });
+    box.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const now = performance.now();
+      const dx = e.clientX - lastX;
+      const dt = Math.max(0.001, (now - lastMove) / 1000);
+      t -= dx;
+      flick = flick * 0.6 + (-dx / dt) * 0.4;           // smoothed px a second
+      lastX = e.clientX;
+      lastMove = now;
+      place();
+    });
+    const release = () => {
+      if (!dragging) return;
+      dragging = false;
+      box.classList.remove("is-dragging");
+      // A still hand at the end means no fling; cap a wild one.
+      v = performance.now() - lastMove > 120 ? SPEED : Math.max(-2400, Math.min(2400, flick));
+    };
+    box.addEventListener("pointerup", release);
+    box.addEventListener("pointercancel", release);
     new IntersectionObserver(([e]) => {
       on = e.isIntersecting;
       last = performance.now();
@@ -2948,7 +2989,11 @@ const jsonLd = {
       if (!on) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      t += SPEED * dt;
+      if (!dragging) {
+        // After a fling, ease from the flick's speed back to the drift.
+        v += (SPEED - v) * Math.min(1, dt * 2.2);
+        t += v * dt;
+      }
       place();
     };
     requestAnimationFrame(frame);

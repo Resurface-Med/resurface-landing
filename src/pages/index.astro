@@ -388,9 +388,13 @@ const jsonLd = {
                 </div>
                 <blockquote>{r.quote}</blockquote>
                 <p class="review-by">
-                  <i style={`background: ${faceColours[i % faceColours.length]}`} aria-hidden="true">
-                    {r.name.trim()[0]}
-                  </i>
+                  {/* A review from two people ("A. & B.") gets one circle each,
+                      overlapping (2026-12-14). */}
+                  <span class="review-faces" aria-hidden="true">
+                    {r.name.split(" & ").map((n, k) => (
+                      <i style={`background: ${faceColours[(i + k) % faceColours.length]}`}>{n.trim()[0]}</i>
+                    ))}
+                  </span>
                   <span>
                     <b>{r.name}</b>
                     {r.year && <span>{r.year}</span>}
@@ -2246,6 +2250,15 @@ const jsonLd = {
     align-items: center;
     gap: 12px;
     margin: 0;
+  }
+  .review-by > .review-faces {
+    flex: none;
+    display: flex;
+    flex-direction: row;
+  }
+  .review-faces i + i {
+    margin-left: -10px;
+    box-shadow: 0 0 0 2px #fff;
   }
   .review-by i {
     flex: none;
